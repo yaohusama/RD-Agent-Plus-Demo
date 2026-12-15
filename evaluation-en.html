@@ -363,7 +363,7 @@ function renderNative(j){
      ${x.evaluation_provider?`<div class="note" style="margin:8px 0">Provider for this partition <code>${esc(x.evaluation_provider)}</code>. Historical constituents and missing prices were restored in a separate copy. Predictions and backtests use the same frozen model.</div>`:''}
      ${x.benchmark_source?`<div class="note" style="margin:8px 0"><b>Benchmark source:</b>Provider benchmark ${esc(x.benchmark_source.code)} ends on ${esc(x.benchmark_source.evaluation_provider_last_day)}; this window uses <code>${esc(x.benchmark_source.source_provider)}</code> for the same index (${esc(x.benchmark_source.verified_overlap.join(' → '))} Total: ${x.benchmark_source.verified_overlap_days} overlapping days have identical daily returns; maximum difference ${x.benchmark_source.max_abs_return_diff}）。</div>`:''}
      <div class="links">${x.files.includes('scores.parquet')?`<a href="${files(rel+'/scores.parquet')}">Stock-date scores (Parquet)</a>`:''}
-       ${x.files.includes('scores.csv')?`<a href="${files(rel+'/scores.csv')}">CSV</a>`:''}${x.files.includes('nav.csv')?`<a href="snapshot.json">Public NAV JSON</a>`:''}
+       ${x.files.includes('scores.csv')?`<a href="${files(rel+'/scores.csv')}">CSV</a>`:''}${x.files.includes('nav.csv')?`<a href="nav/${rel}.csv" download>Download partition NAV CSV</a>`:''}
        ${x.files.includes('daily_returns.parquet')?`<a href="${files(rel+'/daily_returns.parquet')}">Daily returns</a>`:''}
        ${x.files.includes('nav.png')?`<a href="${files(rel+'/nav.png')}" target="_blank">Original NAV chart</a>`:''}</div>
      ${x.files.includes('nav.csv')?`<div class="chart" data-u="${esc(x.universe)}" data-s="${esc(x.segment)}"></div>`:''}</div>`;}
@@ -569,7 +569,7 @@ function abRender(j){const r=j.result;if(!r)return;const c=r.label_daily_stock_c
     <div class="meta"><div><b>checkpoint</b><span>${esc(r.checkpoint)}</span></div><div><b>Selected workspace</b><span><code>${esc(r.sota_workspace.split('/').pop())}</code></span></div>
     <div><b>Provider</b><span><code>${esc(r.provider)}</code></span></div><div><b>Training universe</b><span>${esc(r.training_market)}</span></div>
     <div><b>Label</b><span>${math(ResearchMath.labels[r.label.name])||ResearchMath.qlibHTML(r.label.expression)||esc(r.label.expression)}</span></div><div><b>Daily labeled stock count</b><span>${c.min} / ${c.median} / ${c.max}(min/median/max)</span></div>
-    <div><b>Succeeded</b><span>${r.succeeded} / ${r.submitted}</span></div><div><b>Source data</b><span><a href="snapshot.json" target="_blank">Public metrics JSON</a></span></div></div>
+    <div><b>Succeeded</b><span>${r.succeeded} / ${r.submitted}</span></div><div><b>Source data</b><span><a href="alpha-${j.key}-daily.json" target="_blank">Daily IC / Rank IC JSON</a></span></div></div>
     <div class="note">${esc(r.protocol)}。<br>ICIR is the mean daily IC divided by its standard deviation, without annualization. FFO reports that statistic as ir. All final selected factors are evaluated in their original directions.</div>
     ${inflated?'<div class="note">The provider universe is larger than the official index. These results describe the local universe.</div>':''}
     ${(r.unsupported_loaders||[]).length?`<div class="note">Unevaluated loaders:${esc(r.unsupported_loaders.map(u=>u.loader+'：'+u.reason).join('；'))}</div>`:''}</div>`;

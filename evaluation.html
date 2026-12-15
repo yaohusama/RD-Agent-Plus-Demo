@@ -363,7 +363,7 @@ function renderNative(j){
      ${x.evaluation_provider?`<div class="note" style="margin:8px 0">本分区评估数据源 <code>${esc(x.evaluation_provider)}</code>。历史成分与缺失行情已在独立备份中补齐，使用同一冻结模型重新预测和回测。</div>`:''}
      ${x.benchmark_source?`<div class="note" style="margin:8px 0"><b>基准来源：</b>本数据源的 ${esc(x.benchmark_source.code)} 只到 ${esc(x.benchmark_source.evaluation_provider_last_day)}；此区间使用 <code>${esc(x.benchmark_source.source_provider)}</code> 的同一指数（${esc(x.benchmark_source.verified_overlap.join(' → '))} 共 ${x.benchmark_source.verified_overlap_days} 个重叠交易日的日收益逐日相等，最大差 ${x.benchmark_source.max_abs_return_diff}）。</div>`:''}
      <div class="links">${x.files.includes('scores.parquet')?`<a href="${files(rel+'/scores.parquet')}">股票-date-score Parquet</a>`:''}
-       ${x.files.includes('scores.csv')?`<a href="${files(rel+'/scores.csv')}">CSV</a>`:''}${x.files.includes('nav.csv')?`<a href="snapshot.json">公开净值 JSON</a>`:''}
+       ${x.files.includes('scores.csv')?`<a href="${files(rel+'/scores.csv')}">CSV</a>`:''}${x.files.includes('nav.csv')?`<a href="nav/${rel}.csv" download>下载本分区净值 CSV</a>`:''}
        ${x.files.includes('daily_returns.parquet')?`<a href="${files(rel+'/daily_returns.parquet')}">每日收益</a>`:''}
        ${x.files.includes('nav.png')?`<a href="${files(rel+'/nav.png')}" target="_blank">原始净值图</a>`:''}</div>
      ${x.files.includes('nav.csv')?`<div class="chart" data-u="${esc(x.universe)}" data-s="${esc(x.segment)}"></div>`:''}</div>`;}
@@ -569,7 +569,7 @@ function abRender(j){const r=j.result;if(!r)return;const c=r.label_daily_stock_c
     <div class="meta"><div><b>checkpoint</b><span>${esc(r.checkpoint)}</span></div><div><b>SOTA 工作区</b><span><code>${esc(r.sota_workspace.split('/').pop())}</code></span></div>
     <div><b>数据源</b><span><code>${esc(r.provider)}</code></span></div><div><b>训练股票池</b><span>${esc(r.training_market)}</span></div>
     <div><b>标签</b><span>${math(ResearchMath.labels[r.label.name])||ResearchMath.qlibHTML(r.label.expression)||esc(r.label.expression)}</span></div><div><b>每日有标签股票数</b><span>${c.min} / ${c.median} / ${c.max}（最小/中位/最大）</span></div>
-    <div><b>成功</b><span>${r.succeeded} / ${r.submitted}</span></div><div><b>原始数据</b><span><a href="snapshot.json" target="_blank">公开指标 JSON</a></span></div></div>
+    <div><b>成功</b><span>${r.succeeded} / ${r.submitted}</span></div><div><b>原始数据</b><span><a href="alpha-${j.key}-daily.json" target="_blank">逐日 IC / Rank IC JSON</a></span></div></div>
     <div class="note">${esc(r.protocol)}。<br>“ICIR”为每日 IC 均值/标准差（不年化）；FFO 的 “ir” 字段只是它的别名，不是组合收益的信息比率。全部最终 SOTA 因子均参与，未按基准标签挑选或翻转方向。</div>
     ${inflated?'<div class="note">该数据源的同名股票池每日数量超过正式指数规模，结果为 provider 股票池诊断，不是官方成分评测。</div>':''}
     ${(r.unsupported_loaders||[]).length?`<div class="note">未评测的加载器：${esc(r.unsupported_loaders.map(u=>u.loader+'：'+u.reason).join('；'))}</div>`:''}</div>`;

@@ -126,7 +126,7 @@ th{color:var(--muted);background:var(--surface)}
     <div class="intro">
         <div><h1>Research log by round</h1><p id="run-name"></p></div>
         <div class="tools" id="tools" hidden>
-            <button type="button" class="button" data-aux="scenario" hidden aria-controls="aux">Research settings</button>
+            <button type="button" class="button" data-aux="scenario" aria-controls="aux">Research settings</button>
             <button type="button" class="button" data-aux="efficiency" aria-controls="aux">Research efficiency</button>
             <button type="button" class="button" data-aux="pool" aria-controls="aux">Factor pool history</button>
             <button type="button" class="button" id="audit-tool" data-aux="audit" aria-controls="aux" hidden>Audit log</button>
@@ -156,9 +156,9 @@ th{color:var(--muted);background:var(--surface)}
                 </div>
             </div>
             <nav class="tabs" aria-label="Round details" id="tabs">
-                <button type="button" data-tab="research" hidden aria-pressed="true">Research and decision</button>
-                <button type="button" data-tab="code" hidden aria-pressed="false">Implementation and execution</button>
-                <button type="button" data-tab="metrics" aria-pressed="true">Metrics and charts</button>
+                <button type="button" data-tab="research" aria-pressed="true">Research and decision</button>
+                <button type="button" data-tab="code" aria-pressed="false">Implementation and execution</button>
+                <button type="button" data-tab="metrics" aria-pressed="false">Metrics and charts</button>
                 <button type="button" data-tab="pool" aria-pressed="false">Factors and models</button>
             </nav>
             <div id="body"></div>
@@ -225,7 +225,7 @@ const knownValues = {
     not_evaluated:'Not evaluated', complete:'Complete', qlib_excess_return_with_cost:'Qlib net excess return',
     evaluated_features:'Evaluated features and baseline factors', declared_inputs:'Declared experiment inputs', unavailable:'Unrecorded'
 };
-let index, selected, detail, currentTab = 'metrics', request;
+let index, selected, detail, currentTab = 'research', request;
 let auxRequest, usageSnapshot, poolResize;
 const loaded = new Map();
 const back = demoLink('index.html').href;
@@ -702,7 +702,7 @@ function renderTab() {
     if (!selected.recorded) root.append(element('p','This round has intermediate logs but no final result.','notice'));
     if (detail.unreadable) root.append(element('p',detail.unreadable+' records are missing, incomplete or failed validation.','notice warning'));
     const start = root.childNodes.length;
-    ({research:renderResearch,code:renderCode,metrics:renderMetrics,pool:renderPool})[currentTab](root);
+    ({research:renderDemoResearch,code:renderDemoExecution,metrics:renderMetrics,pool:renderPool})[currentTab](root);
     if (root.childNodes.length === start) root.append(element('p','This round has no records of this type.','muted'));
 }
 async function openRound(number, scroll = false) {
@@ -721,7 +721,7 @@ async function openRound(number, scroll = false) {
     byId('round-status').textContent = [knownValues[item.action],status(item)].filter(Boolean).join(' · ');
     renderList(scroll);
     const root = byId('body');
-    root.replaceChildren(element('p',document.documentElement.lang==='en'?'Loading signed records for round '+number+'…':'Loading round '+number+' signed records…','muted'));
+    root.replaceChildren(element('p',document.documentElement.lang==='en'?'Loading public records for round '+number+'…':'Loading round '+number+' 轮的公开记录…','muted'));
     try {
         const result = loaded.get(number) || await get('/round/'+number,signal);
         if (signal.aborted) return;
@@ -824,7 +824,7 @@ async function auxiliary(kind) {
         if (signal.aborted) return;
         root.replaceChildren();
         if (kind==='pool') { renderPoolHistory(root,result); return; }
-        if (kind==='scenario') { renderScenario(root,result,index); return; }
+        if (kind==='scenario') { renderDemoScenario(root,index); return; }
         if (kind==='audit') {
             const node=section(root,'Research audit log');
             const files={'mcp_calls.jsonl':'Tool calls','mcp_evidence_latest.json':'Latest evidence record',
@@ -891,7 +891,7 @@ async function auxiliary(kind) {
                 if (!signal.aborted) { usage.disabled=false; usage.textContent='Retry validation and usage summary'; }
             }
         });
-        usage.hidden=true; node.append(usage);
+        node.append(usage);
     } catch (error) {
         if (!signal.aborted) root.replaceChildren(element('p',error.message,'notice warning'));
     }
