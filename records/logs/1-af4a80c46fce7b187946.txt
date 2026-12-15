@@ -1,0 +1,120 @@
+ModuleNotFoundError. CatBoostModel are skipped. (optional: maybe installing CatBoostModel can fix it.)
+ModuleNotFoundError. XGBModel is skipped(optional: maybe installing xgboost can fix it).
+[1572178:MainThread](2026-12-10 20:53:32,226) INFO - qlib.qrun - [run.py:78] - Render the template with the context: {'test_start': '2017-01-01', 'test_end': '2020-08-01', 'feature_names': "['RESI5', 'WVMA5', 'RSQR5', 'KLEN', 'RSQR10', 'CORR5', 'CORD5', 'CORR10', 'ROC60', 'RESI10', 'VSTD5', 'RSQR60', 'CORR60', 'WVMA60', 'STD5', 'RSQR20', 'CORD60', 'CORD10', 'CORR20', 'KLOW']", 'feature_expressions': "['Resi($close, 5)/$close', 'Std(Abs($close/Ref($close, 1)-1)*$volume, 5)/(Mean(Abs($close/Ref($close, 1)-1)*$volume, 5)+1e-12)', 'Rsquare($close, 5)', '($high-$low)/$open', 'Rsquare($close, 10)', 'Corr($close, Log($volume+1), 5)', 'Corr($close/Ref($close,1), Log($volume/Ref($volume, 1)+1), 5)', 'Corr($close, Log($volume+1), 10)', 'Ref($close, 60)/$close', 'Resi($close, 10)/$close', 'Std($volume, 5)/($volume+1e-12)', 'Rsquare($close, 60)', 'Corr($close, Log($volume+1), 60)', 'Std(Abs($close/Ref($close, 1)-1)*$volume, 60)/(Mean(Abs($close/Ref($close, 1)-1)*$volume, 60)+1e-12)', 'Std($close, 5)/$close', 'Rsquare($close, 20)', 'Corr($close/Ref($close,1), Log($volume/Ref($volume, 1)+1), 60)', 'Corr($close/Ref($close,1), Log($volume/Ref($volume, 1)+1), 10)', 'Corr($close, Log($volume+1), 20)', '(Less($open, $close)-$low)/$open']", 'train_start': '2008-01-01', 'valid_end': '2016-12-31', 'valid_start': '2015-01-01', 'train_end': '2014-12-31'}
+[1572178:MainThread](2026-12-10 20:53:32,244) INFO - qlib.Initialization - [config.py:452] - default_conf: client.
+[1572178:MainThread](2026-12-10 20:53:32,251) INFO - qlib.Initialization - [__init__.py:75] - qlib successfully initialized based on client settings.
+[1572178:MainThread](2026-12-10 20:53:32,252) INFO - qlib.Initialization - [__init__.py:77] - data_path={'__DEFAULT_FREQ': PosixPath('[本地路径]')}
+[1572178:MainThread](2026-12-10 20:53:32,283) WARNING - qlib.workflow - [expm.py:231] - No valid experiment found. Create a new experiment with name workflow.
+[1572178:MainThread](2026-12-10 20:53:32,323) INFO - qlib.workflow - [exp.py:258] - Experiment 459410215608805610 starts running ...
+[1572178:MainThread](2026-12-10 20:53:33,415) INFO - qlib.workflow - [recorder.py:345] - Recorder ca1d889dada34e558a4a8d33a69ba308 starts running under Experiment 459410215608805610 ...
+2026/12/10 20:53:34 WARNING mlflow.utils.validation: Param value '[{'class': 'qlib.contrib.data.loader.Alpha158DL', 'kwargs': {'config': {'label': [['Ref($close, -2)/...' (1285 characters) is truncated to 1000 characters to meet the length limit.
+[本地路径] UserWarning: If the value of `instruments` cannot be processed, it will set instruments to None to get all the data.
+  warnings.warn(
+[1572178:MainThread](2026-12-10 20:53:44,995) INFO - qlib.timer - [log.py:127] - Time cost: 10.806s | Loading data Done
+[1572178:MainThread](2026-12-10 20:53:45,059) INFO - qlib.timer - [log.py:127] - Time cost: 0.040s | DropnaLabel Done
+[1572178:MainThread](2026-12-10 20:53:47,158) INFO - qlib.timer - [log.py:127] - Time cost: 2.097s | CSZScoreNorm Done
+[1572178:MainThread](2026-12-10 20:53:47,159) INFO - qlib.timer - [log.py:127] - Time cost: 2.163s | fit & process data Done
+[1572178:MainThread](2026-12-10 20:53:47,160) INFO - qlib.timer - [log.py:127] - Time cost: 12.971s | Init data Done
+Training until validation scores don't improve for 50 rounds
+[20]	train's l2: 0.985978	valid's l2: 0.994312
+[40]	train's l2: 0.980942	valid's l2: 0.994741
+[60]	train's l2: 0.976766	valid's l2: 0.994974
+Early stopping, best iteration is:
+[15]	train's l2: 0.987423	valid's l2: 0.994204
+[1572178:MainThread](2026-12-10 20:53:49,122) INFO - qlib.fill_placeholder - [__init__.py:798] - <PRED> lookes like a placeholder, but it can't match to any given values
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[1572178:MainThread](2026-12-10 20:53:49,477) INFO - qlib.workflow - [record_temp.py:198] - Signal record 'pred.pkl' has been saved as the artifact of the Experiment 459410215608805610
+'The following are prediction results of the LGBModel model.'
+                          score
+datetime   instrument
+2017-01-03 SH600000   -0.024615
+           SH600005   -0.055487
+           SH600008   -0.023297
+           SH600009    0.004142
+           SH600010   -0.000995
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 
+Downloading artifacts:
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 
+Downloading artifacts:
+{'IC': np.float64(0.03130538421606773),
+ 'ICIR': np.float64(0.24055092533757508),
+ 'Rank IC': np.float64(0.03562977438021862),
+ 'Rank ICIR': np.float64(0.274623579463851)}
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 
+Downloading artifacts:
+[1572178:MainThread](2026-12-10 20:53:50,505) INFO - qlib.backtest caller - [__init__.py:93] - Create new exchange
+[1572178:MainThread](2026-12-10 20:53:56,251) WARNING - qlib.online operator - [exchange.py:219] - $close field data contains nan.
+[1572178:MainThread](2026-12-10 20:53:56,254) WARNING - qlib.online operator - [exchange.py:219] - $close field data contains nan.
+[1572178:MainThread](2026-12-10 20:54:11,778) WARNING - qlib.BaseExecutor - [executor.py:121] - `common_infra` is not set for <qlib.backtest.executor.SimulatorExecutor object at 0x7f75e758b190>
+
+backtest loop:   0%|          | 0/871 [00:00<?, ?it/s][本地路径] RuntimeWarning: Mean of empty slice
+  return np.nanmean(self.data)
+
+backtest loop:   1%|          | 9/871 [00:00<00:11, 73.77it/s]
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:  92%|█████████▏| 801/871 [00:08<00:00, 100.64it/s]
+backtest loop:  93%|█████████▎| 812/871 [00:08<00:00, 101.98it/s]
+backtest loop:  94%|█████████▍| 823/871 [00:08<00:00, 99.76it/s] 
+backtest loop:  96%|█████████▌| 834/871 [00:09<00:00, 101.55it/s]
+backtest loop:  97%|█████████▋| 845/871 [00:09<00:00, 102.83it/s]
+backtest loop:  98%|█████████▊| 856/871 [00:09<00:00, 100.41it/s]
+backtest loop: 100%|█████████▉| 867/871 [00:09<00:00, 102.30it/s]
+backtest loop:
+[1572178:MainThread](2026-12-10 20:54:21,320) INFO - qlib.workflow - [record_temp.py:515] - Portfolio analysis record 'port_analysis_1day.pkl' has been saved as the artifact of the Experiment 459410215608805610
+'The following are analysis results of benchmark return(1day).'
+                       risk
+mean               0.000477
+std                0.012295
+annualized_return  0.113561
+information_ratio  0.598699
+max_drawdown      -0.370479
+'The following are analysis results of the excess return without cost(1day).'
+                       risk
+mean               0.000450
+std                0.006214
+annualized_return  0.107049
+information_ratio  1.116609
+max_drawdown      -0.117356
+'The following are analysis results of the excess return with cost(1day).'
+                       risk
+mean               0.000260
+std                0.006211
+annualized_return  0.061842
+information_ratio  0.645363
+max_drawdown      -0.139688
+[1572178:MainThread](2026-12-10 20:54:21,348) INFO - qlib.workflow - [record_temp.py:540] - Indicator analysis record 'indicator_analysis_1day.pkl' has been saved as the artifact of the Experiment 459410215608805610
+'The following are analysis results of indicators(1day).'
+     value
+ffr    1.0
+pa     0.0
+pos    0.0
+[1572178:MainThread](2026-12-10 20:54:22,106) INFO - qlib.timer - [log.py:127] - Time cost: 0.000s | waiting `async_log` Done

@@ -166,7 +166,7 @@ th{color:var(--muted);background:var(--surface)}
     </div>
 </main>
 <style>[hidden]{display:none!important}</style>
-<script src="demo.js?v=8fbce44cc0571b89"></script>
+<script src="demo.js?v=7071e1c1f052a312"></script>
 <script>
 function interfaceURL(value) {
     const url = new URL(value,location.href);
@@ -472,7 +472,7 @@ function renderCode(root) {
         for (const log of detail.logs) disclosure(node,log.phase+' · '+log.time.replace('_',' '), box => {
             box.append(element('pre',log.preview));
             const link = element('a','下载完整执行日志');
-            link.href = base+'/log/'+visibleRound+'/'+log.id; box.append(link);
+            link.href = 'records/logs/'+visibleRound+'-'+log.id+'.txt'; link.download = 'round-'+visibleRound+'-log.txt'; box.append(link);
         });
     }
     if (detail.timing?.length || Object.keys(detail.usage || {}).length) {
@@ -702,7 +702,7 @@ function renderTab() {
     if (!selected.recorded) root.append(element('p','这轮存在中间日志，尚无完整的轮次结果。','notice'));
     if (detail.unreadable) root.append(element('p',detail.unreadable+' 条记录缺失、仍在写入或未通过读取校验。','notice warning'));
     const start = root.childNodes.length;
-    ({research:renderDemoResearch,code:renderDemoExecution,metrics:renderMetrics,pool:renderPool})[currentTab](root);
+    ({research:renderResearch,code:renderCode,metrics:renderMetrics,pool:renderPool})[currentTab](root);
     if (root.childNodes.length === start) root.append(element('p','这一轮没有该类记录。','muted'));
 }
 async function openRound(number, scroll = false) {
@@ -721,7 +721,7 @@ async function openRound(number, scroll = false) {
     byId('round-status').textContent = [knownValues[item.action],status(item)].filter(Boolean).join(' · ');
     renderList(scroll);
     const root = byId('body');
-    root.replaceChildren(element('p',document.documentElement.lang==='en'?'Loading public records for round '+number+'…':'正在读取第 '+number+' 轮的公开记录…','muted'));
+    root.replaceChildren(element('p',document.documentElement.lang==='en'?'Loading signed records for round '+number+'…':'正在读取第 '+number+' 轮的公开记录…','muted'));
     try {
         const result = loaded.get(number) || await get('/round/'+number,signal);
         if (signal.aborted) return;
@@ -824,7 +824,7 @@ async function auxiliary(kind) {
         if (signal.aborted) return;
         root.replaceChildren();
         if (kind==='pool') { renderPoolHistory(root,result); return; }
-        if (kind==='scenario') { renderDemoScenario(root,index); return; }
+        if (kind==='scenario') { renderScenario(root,result,index); return; }
         if (kind==='audit') {
             const node=section(root,'研究审计记录');
             const files={'mcp_calls.jsonl':'工具调用','mcp_evidence_latest.json':'最近一次证据记录',

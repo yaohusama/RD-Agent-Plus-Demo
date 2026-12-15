@@ -1,0 +1,231 @@
+ModuleNotFoundError. CatBoostModel are skipped. (optional: maybe installing CatBoostModel can fix it.)
+ModuleNotFoundError. XGBModel is skipped(optional: maybe installing xgboost can fix it).
+[2479722:MainThread](2026-12-12 11:02:24,865) INFO - qlib.qrun - [run.py:78] - Render the template with the context: {'test_start': '2017-01-01', 'test_end': '2020-08-01', 'feature_names': "['RESI5', 'WVMA5', 'RSQR5', 'KLEN', 'RSQR10', 'CORR5', 'CORD5', 'CORR10', 'ROC60', 'RESI10', 'VSTD5', 'RSQR60', 'CORR60', 'WVMA60', 'STD5', 'RSQR20', 'CORD60', 'CORD10', 'CORR20', 'KLOW']", 'n_epochs': '35', 'dataset_cls': 'TSDatasetH', 'step_len': '20', 'weight_decay': '0.0003', 'num_timesteps': '20', 'batch_size': '4096', 'feature_expressions': "['Resi($close, 5)/$close', 'Std(Abs($close/Ref($close, 1)-1)*$volume, 5)/(Mean(Abs($close/Ref($close, 1)-1)*$volume, 5)+1e-12)', 'Rsquare($close, 5)', '($high-$low)/$open', 'Rsquare($close, 10)', 'Corr($close, Log($volume+1), 5)', 'Corr($close/Ref($close,1), Log($volume/Ref($volume, 1)+1), 5)', 'Corr($close, Log($volume+1), 10)', 'Ref($close, 60)/$close', 'Resi($close, 10)/$close', 'Std($volume, 5)/($volume+1e-12)', 'Rsquare($close, 60)', 'Corr($close, Log($volume+1), 60)', 'Std(Abs($close/Ref($close, 1)-1)*$volume, 60)/(Mean(Abs($close/Ref($close, 1)-1)*$volume, 60)+1e-12)', 'Std($close, 5)/$close', 'Rsquare($close, 20)', 'Corr($close/Ref($close,1), Log($volume/Ref($volume, 1)+1), 60)', 'Corr($close/Ref($close,1), Log($volume/Ref($volume, 1)+1), 10)', 'Corr($close, Log($volume+1), 20)', '(Less($open, $close)-$low)/$open']", 'lr': '0.001', 'train_start': '2008-01-01', 'valid_end': '2016-12-31', 'valid_start': '2015-01-01', 'train_end': '2014-12-31', 'num_features': '27', 'early_stop': '10'}
+[2479722:MainThread](2026-12-12 11:02:24,885) INFO - qlib.Initialization - [config.py:452] - default_conf: client.
+[2479722:MainThread](2026-12-12 11:02:24,892) INFO - qlib.Initialization - [__init__.py:75] - qlib successfully initialized based on client settings.
+[2479722:MainThread](2026-12-12 11:02:24,892) INFO - qlib.Initialization - [__init__.py:77] - data_path={'__DEFAULT_FREQ': PosixPath('[本地路径]')}
+[2479722:MainThread](2026-12-12 11:02:24,925) WARNING - qlib.workflow - [expm.py:231] - No valid experiment found. Create a new experiment with name workflow.
+[2479722:MainThread](2026-12-12 11:02:24,966) INFO - qlib.workflow - [exp.py:258] - Experiment 905512553185661272 starts running ...
+[2479722:MainThread](2026-12-12 11:02:25,979) INFO - qlib.workflow - [recorder.py:345] - Recorder c7014851cb224497800f429d3d93f58f starts running under Experiment 905512553185661272 ...
+[2479722:MainThread](2026-12-12 11:02:26,958) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:75] - GeneralPTNN pytorch version...
+[2479722:MainThread](2026-12-12 11:02:26,993) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:93] - GeneralPTNN parameters setting:
+n_epochs : 35
+lr : 0.001
+metric : loss
+batch_size : 4096
+early_stop : 10
+optimizer : adam
+loss_type : mse
+device : cuda:0
+n_jobs : 20
+use_GPU : True
+weight_decay : 0.0003
+seed : 42
+pt_model_uri: model.model_cls
+pt_model_kwargs: {'num_features': 27, 'num_timesteps': 20}
+[2479722:MainThread](2026-12-12 11:02:26,995) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:130] - model:
+K24F26AnchorOnlyFrozenLambda0Model(
+  (input_proj): Linear(in_features=27, out_features=40, bias=True)
+  (input_norm): LayerNorm((40,), eps=1e-05, elementwise_affine=True, bias=True)
+  (input_dropout): Dropout(p=0.1, inplace=False)
+  (gru): GRU(40, 40, batch_first=True)
+  (gru_norm): LayerNorm((40,), eps=1e-05, elementwise_affine=True, bias=True)
+  (attn_proj): Linear(in_features=40, out_features=40, bias=True)
+  (attn_score): Linear(in_features=40, out_features=1, bias=True)
+  (skip_gate): Linear(in_features=80, out_features=40, bias=True)
+  (fusion1): Linear(in_features=80, out_features=48, bias=True)
+  (fusion_dropout): Dropout(p=0.1, inplace=False)
+  (fusion2): Linear(in_features=48, out_features=32, bias=True)
+  (head_hidden): Linear(in_features=32, out_features=40, bias=True)
+  (head_out): Linear(in_features=40, out_features=1, bias=True)
+  (fast_anchor): Linear(in_features=27, out_features=1, bias=True)
+)
+[2479722:MainThread](2026-12-12 11:02:26,996) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:131] - model size: 0.0220 MB
+2026/12/12 11:02:27 WARNING mlflow.utils.validation: Param value '[{'class': 'qlib.contrib.data.loader.Alpha158DL', 'kwargs': {'config': {'label': [['Ref($close, -2)/...' (1285 characters) is truncated to 1000 characters to meet the length limit.
+[本地路径] UserWarning: If the value of `instruments` cannot be processed, it will set instruments to None to get all the data.
+  warnings.warn(
+[2479722:MainThread](2026-12-12 11:02:39,038) INFO - qlib.timer - [log.py:127] - Time cost: 11.842s | Loading data Done
+[2479722:MainThread](2026-12-12 11:02:39,989) INFO - qlib.timer - [log.py:127] - Time cost: 0.915s | RobustZScoreNorm Done
+[2479722:MainThread](2026-12-12 11:02:40,204) INFO - qlib.timer - [log.py:127] - Time cost: 0.214s | Fillna Done
+[2479722:MainThread](2026-12-12 11:02:40,467) INFO - qlib.timer - [log.py:127] - Time cost: 0.072s | DropnaLabel Done
+[2479722:MainThread](2026-12-12 11:02:42,642) INFO - qlib.timer - [log.py:127] - Time cost: 2.173s | CSZScoreNorm Done
+[2479722:MainThread](2026-12-12 11:02:42,644) INFO - qlib.timer - [log.py:127] - Time cost: 3.605s | fit & process data Done
+[2479722:MainThread](2026-12-12 11:02:42,644) INFO - qlib.timer - [log.py:127] - Time cost: 15.450s | Init data Done
+[2479722:MainThread](2026-12-12 11:02:44,441) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:246] - Train samples: 491970
+[2479722:MainThread](2026-12-12 11:02:44,442) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:247] - Valid samples: 137788
+[2479722:MainThread](2026-12-12 11:02:44,444) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:295] - training...
+[2479722:MainThread](2026-12-12 11:02:44,444) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch0:
+[2479722:MainThread](2026-12-12 11:02:44,445) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:02:47,521) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:02:51,325) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch0: train 1.011489, valid 1.006375
+[2479722:MainThread](2026-12-12 11:02:51,329) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch1:
+[2479722:MainThread](2026-12-12 11:02:51,330) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:02:54,094) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:02:57,982) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch1: train 0.997956, valid 0.992664
+[2479722:MainThread](2026-12-12 11:02:57,985) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch2:
+[2479722:MainThread](2026-12-12 11:02:57,986) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:03:00,765) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:03:04,516) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch2: train 0.996139, valid 0.990087
+[2479722:MainThread](2026-12-12 11:03:04,519) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch3:
+[2479722:MainThread](2026-12-12 11:03:04,520) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:03:07,350) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:03:11,085) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch3: train 0.995612, valid 0.989843
+[2479722:MainThread](2026-12-12 11:03:11,087) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch4:
+[2479722:MainThread](2026-12-12 11:03:11,088) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:03:13,814) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:03:17,840) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch4: train 0.995266, valid 0.989206
+[2479722:MainThread](2026-12-12 11:03:17,843) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch5:
+[2479722:MainThread](2026-12-12 11:03:17,844) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:03:21,085) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:03:24,912) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch5: train 0.995073, valid 0.989374
+[2479722:MainThread](2026-12-12 11:03:24,913) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch6:
+[2479722:MainThread](2026-12-12 11:03:24,914) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:03:27,653) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:03:32,091) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch6: train 0.994976, valid 0.988959
+[2479722:MainThread](2026-12-12 11:03:32,094) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch7:
+[2479722:MainThread](2026-12-12 11:03:32,095) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:03:34,866) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:03:38,716) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch7: train 0.995097, valid 0.989404
+[2479722:MainThread](2026-12-12 11:03:38,716) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch8:
+[2479722:MainThread](2026-12-12 11:03:38,717) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:03:41,347) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:03:44,985) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch8: train 0.994877, valid 0.989345
+[2479722:MainThread](2026-12-12 11:03:44,986) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch9:
+[2479722:MainThread](2026-12-12 11:03:44,987) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:03:48,417) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:03:52,386) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch9: train 0.995119, valid 0.989344
+[2479722:MainThread](2026-12-12 11:03:52,387) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch10:
+[2479722:MainThread](2026-12-12 11:03:52,387) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:03:55,346) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:03:59,213) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch10: train 0.995169, valid 0.989437
+[2479722:MainThread](2026-12-12 11:03:59,214) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch11:
+[2479722:MainThread](2026-12-12 11:03:59,214) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:04:01,966) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:04:05,835) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch11: train 0.995040, valid 0.989022
+[2479722:MainThread](2026-12-12 11:04:05,836) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch12:
+[2479722:MainThread](2026-12-12 11:04:05,837) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:04:08,921) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:04:12,838) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch12: train 0.994938, valid 0.989049
+[2479722:MainThread](2026-12-12 11:04:12,839) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch13:
+[2479722:MainThread](2026-12-12 11:04:12,839) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:04:15,845) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:04:19,525) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch13: train 0.994985, valid 0.989265
+[2479722:MainThread](2026-12-12 11:04:19,526) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch14:
+[2479722:MainThread](2026-12-12 11:04:19,527) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:04:22,112) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:04:25,682) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch14: train 0.994989, valid 0.989145
+[2479722:MainThread](2026-12-12 11:04:25,683) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch15:
+[2479722:MainThread](2026-12-12 11:04:25,683) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:04:28,265) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:04:31,927) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch15: train 0.995046, valid 0.989403
+[2479722:MainThread](2026-12-12 11:04:31,927) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:299] - Epoch16:
+[2479722:MainThread](2026-12-12 11:04:31,928) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:300] - training...
+[2479722:MainThread](2026-12-12 11:04:34,708) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:302] - evaluating...
+[2479722:MainThread](2026-12-12 11:04:38,716) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:305] - Epoch16: train 0.995049, valid 0.989494
+[2479722:MainThread](2026-12-12 11:04:38,717) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:324] - early stop
+[2479722:MainThread](2026-12-12 11:04:38,717) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:327] - best score: 0.988959 @ 6 epoch
+[2479722:MainThread](2026-12-12 11:04:38,810) INFO - qlib.fill_placeholder - [__init__.py:798] - <PRED> lookes like a placeholder, but it can't match to any given values
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[2479722:MainThread](2026-12-12 11:04:40,195) INFO - qlib.GeneralPTNN - [pytorch_general_nn.py:344] - Test samples: 261290
+[2479722:MainThread](2026-12-12 11:04:41,925) INFO - qlib.workflow - [record_temp.py:198] - Signal record 'pred.pkl' has been saved as the artifact of the Experiment 905512553185661272
+'The following are prediction results of the GeneralPTNN model.'
+                          score
+datetime   instrument
+2017-01-03 SH600000   -0.045119
+2017-01-04 SH600000   -0.054107
+2017-01-05 SH600000   -0.042351
+2017-01-06 SH600000   -0.026521
+2017-01-09 SH600000   -0.027712
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 
+Downloading artifacts:
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 
+Downloading artifacts:
+{'IC': np.float64(0.019358696587749094),
+ 'ICIR': np.float64(0.13722535168649758),
+ 'Rank IC': np.float64(0.03022214546074917),
+ 'Rank ICIR': np.float64(0.2040754606303214)}
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 
+Downloading artifacts:
+[2479722:MainThread](2026-12-12 11:04:43,040) INFO - qlib.backtest caller - [__init__.py:93] - Create new exchange
+[2479722:MainThread](2026-12-12 11:04:51,872) WARNING - qlib.online operator - [exchange.py:219] - $close field data contains nan.
+[2479722:MainThread](2026-12-12 11:04:51,875) WARNING - qlib.online operator - [exchange.py:219] - $close field data contains nan.
+[2479722:MainThread](2026-12-12 11:05:07,246) WARNING - qlib.BaseExecutor - [executor.py:121] - `common_infra` is not set for <qlib.backtest.executor.SimulatorExecutor object at 0x7f0a78522200>
+
+backtest loop:   0%|          | 0/871 [00:00<?, ?it/s][本地路径] RuntimeWarning: Mean of empty slice
+  return np.nanmean(self.data)
+
+backtest loop:   1%|          | 5/871 [00:00<00:17, 49.36it/s]
+backtest loop:   1%|          | 10/871 [00:00<00:17, 49.64it/s]
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:   
+backtest loop:  91%|█████████▏| 795/871 [00:14<00:01, 62.12it/s]
+backtest loop:  92%|█████████▏| 802/871 [00:14<00:01, 60.56it/s]
+backtest loop:  93%|█████████▎| 809/871 [00:15<00:01, 61.22it/s]
+backtest loop:  94%|█████████▎| 816/871 [00:15<00:00, 58.79it/s]
+backtest loop:  94%|█████████▍| 822/871 [00:15<00:00, 57.98it/s]
+backtest loop:  95%|█████████▌| 828/871 [00:15<00:00, 55.66it/s]
+backtest loop:  96%|█████████▌| 835/871 [00:15<00:00, 57.53it/s]
+backtest loop:  97%|█████████▋| 842/871 [00:15<00:00, 59.98it/s]
+backtest loop:  97%|█████████▋| 849/871 [00:15<00:00, 59.26it/s]
+backtest loop:  98%|█████████▊| 856/871 [00:15<00:00, 58.99it/s]
+backtest loop:  99%|█████████▉| 863/871 [00:15<00:00, 60.77it/s]
+backtest loop: 100%|█████████▉| 870/871 [00:16<00:00, 62.28it/s]
+backtest loop:
+[2479722:MainThread](2026-12-12 11:05:23,471) INFO - qlib.workflow - [record_temp.py:515] - Portfolio analysis record 'port_analysis_1day.pkl' has been saved as the artifact of the Experiment 905512553185661272
+'The following are analysis results of benchmark return(1day).'
+                       risk
+mean               0.000477
+std                0.012295
+annualized_return  0.113561
+information_ratio  0.598699
+max_drawdown      -0.370479
+'The following are analysis results of the excess return without cost(1day).'
+                       risk
+mean               0.000031
+std                0.006162
+annualized_return  0.007468
+information_ratio  0.078563
+max_drawdown      -0.128185
+'The following are analysis results of the excess return with cost(1day).'
+                       risk
+mean              -0.000148
+std                0.006162
+annualized_return -0.035328
+information_ratio -0.371612
+max_drawdown      -0.191077
+[2479722:MainThread](2026-12-12 11:05:23,499) INFO - qlib.workflow - [record_temp.py:540] - Indicator analysis record 'indicator_analysis_1day.pkl' has been saved as the artifact of the Experiment 905512553185661272
+'The following are analysis results of indicators(1day).'
+     value
+ffr    1.0
+pa     0.0
+pos    0.0
+[2479722:MainThread](2026-12-12 11:05:24,223) INFO - qlib.timer - [log.py:127] - Time cost: 0.000s | waiting `async_log` Done
