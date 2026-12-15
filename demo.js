@@ -1,5 +1,8 @@
 /* The public workbench reads a fixed snapshot from this site. */
-const demoSnapshot = fetch('snapshot.json').then(response => {
+const demoScript = new URL(document.currentScript.src);
+const snapshotURL = new URL('snapshot.json', demoScript);
+snapshotURL.search = demoScript.search;
+const demoSnapshot = fetch(snapshotURL).then(response => {
     if (!response.ok) throw new Error('Public snapshot unavailable');
     return response.json();
 });
