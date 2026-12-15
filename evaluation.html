@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量化实验评测 · RD-Agent Plus</title>
+<link rel="stylesheet" href="workbench-theme.css">
+<script src="formulas/katex.min.js"></script>
+<script src="formulas/formula.js"></script>
+<style>
+:root{--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+code{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--wash);padding:1px 5px;border-radius:4px;word-break:break-all}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ring)}
+.bar{max-width:1238px;margin:0 auto;padding-inline:24px}
+.bar-top,.bar-filters{align-items:center;gap:8px 16px;padding-block:9px}
+.bar-top{display:grid;grid-template-columns:minmax(0,1fr) max-content;border-bottom:1px solid var(--ring)}
+.brand{font-weight:650;font-size:16px;min-width:0}
+.bar-actions{display:flex;align-items:center;gap:8px}
+.bar-filters{display:flex;flex-wrap:wrap;align-items:end}
+.bar-filters .field{flex:1 1 200px;min-width:0}
+.bar-filters .bundle-field{flex-basis:240px}
+.bar-filters select{width:100%;text-overflow:ellipsis}
+.tabs{display:flex;gap:4px;background:var(--wash);padding:3px;border-radius:9px}
+.tab{border:0;background:transparent;color:var(--ink-2);padding:6px 14px;border-radius:7px;font:inherit;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);font-weight:650}
+.field{display:flex;flex-direction:column;gap:2px}
+.field>span{font-size:11px;color:var(--muted);letter-spacing:.02em}
+select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--ring);border-radius:7px;padding:5px 8px;min-width:0}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn{font:inherit;border:1px solid var(--ring);background:var(--card);color:var(--ink);border-radius:7px;padding:6px 14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.spacer{flex:1}
+main{max-width:1238px;margin:0 auto;padding:20px 24px 60px}
+.card{background:var(--card);border:1px solid var(--ring);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:16px;font-weight:650}
+.card h3{margin:18px 0 8px;font-size:14px;font-weight:650}
+.sub{color:var(--ink-2);font-size:13px}
+.muted{color:var(--muted)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:8px 24px;margin-top:10px;font-size:13px}
+.meta div{display:flex;gap:8px;min-width:0}.meta b{color:var(--muted);font-weight:500;white-space:nowrap}
+.meta span{min-width:0;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:var(--wash);color:var(--ink-2);font-size:12px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.status i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.btn.danger{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 45%,transparent)}.btn.danger:hover{background:color-mix(in srgb,var(--crit) 10%,transparent)}
+.btn.sm{padding:2px 8px;font-size:12px}.st-cancel i{background:var(--muted)}.st-warn i{background:var(--warn)}
+.st-ok i{background:var(--good)}.st-run i{background:var(--warn);animation:pulse 3s ease-in-out infinite}.st-bad i{background:var(--crit)}
+@keyframes pulse{50%{opacity:.5}}
+.note{background:var(--note-bg);color:var(--note-ink);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13px}
+.note b{font-weight:650}
+.err{background:var(--err-bg);border-radius:8px;padding:10px 14px;white-space:pre-wrap;font:12px/1.45 ui-monospace,monospace;max-height:320px;overflow:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 4px}
+.tile{border:1px solid var(--ring);border-radius:9px;padding:10px 14px;background:var(--surface)}
+.tile .l{font-size:12px;color:var(--muted)}.tile .v{font-size:22px;font-weight:600;margin-top:2px}
+.tile .d{font-size:12px;color:var(--ink-2)}
+.tbl-wrap{overflow:auto;border:1px solid var(--ring);border-radius:9px}
+#fg-out .tbl-wrap{max-height:560px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{background:var(--surface);color:var(--ink-2);font-weight:600;position:sticky;top:0;z-index:1}
+th.s{cursor:pointer;user-select:none}th.s:hover{color:var(--ink)}
+th.s[data-dir="a"]::after{content:" ▲";font-size:9px}th.s[data-dir="d"]::after{content:" ▼";font-size:9px}
+td.l,th.l{text-align:left}
+tbody tr:hover{background:var(--wash)}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums}
+.pos{color:var(--good-ink)}.neg{color:var(--crit-ink)}
+.warn-dot{color:var(--warn);font-weight:700}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,535px),1fr));gap:16px}
+.part{border:1px solid var(--ring);border-radius:var(--radius);background:var(--surface);padding:14px 16px}
+.part h4{margin:0;font-size:14px;font-weight:650;display:flex;align-items:center;gap:8px}
+.part .kv{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--ink-2);margin:6px 0}
+.links{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}
+.chart{position:relative;margin-top:6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink-2);margin-top:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:2px;border-radius:2px;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--ring);box-shadow:0 4px 16px rgba(0,0,0,.12);border-radius:8px;padding:8px 10px;font-size:12px;min-width:180px;z-index:5;display:none}
+.tip .d{color:var(--muted);margin-bottom:4px}
+.tip .r{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.tip .r i{width:12px;height:2px;display:inline-block;border-radius:2px}
+.tip .r b{font-variant-numeric:tabular-nums}
+details{margin-top:6px}summary{cursor:pointer;color:var(--ink-2);font-size:13px}
+.formula{font-size:13px;color:var(--ink-2)}.formula p{margin:6px 0}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.holdout {background:var(--wash);border-color:var(--ring);scroll-margin-top:155px}
+.holdout-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin:12px 0 0}
+.holdout-list li{background:var(--card);border-radius:8px;border:1px solid var(--ring);padding:7px 10px}
+.holdout-list span{display:block;color:var(--muted);font-size:12px}
+.part[id]{scroll-margin-top:155px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
+.hidden{display:none!important}
+.fade{opacity:.45;transition:opacity .2s}
+@media(max-width:600px){
+  .bar,main{padding-inline:14px}
+  .bar-top{gap:6px}
+  .bar-actions{gap:5px}
+  .bar-actions :is(.btn,.overview-link){font-size:12px;padding:5px 8px}
+  .bar-filters{gap:7px 10px}
+  .bar-filters .field,.bar-filters .bundle-field{flex-basis:145px}
+  .tab{padding-inline:9px}
+}
+</style>
+<header>
+  <div class="bar">
+    <div class="bar-top">
+      <div class="brand">量化实验评测</div>
+      <div class="bar-actions">
+        <button type="button" id="language-switch" class="btn" aria-label="切换到英文">English</button>
+        <a class="overview-link" id="research-link"><span aria-hidden="true">←</span> 返回研究概览</a>
+      </div>
+    </div>
+    <div class="bar-filters">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="native" aria-selected="true">RD-Agent-Bench评测</button>
+        <button class="tab" role="tab" data-tab="ab" aria-selected="false">AlphaBench 因子评测</button>
+      </div>
+      <label class="field"><span>实验</span><select id="run"></select></label>
+      <label class="field bundle-field" id="f-bundle"><span>评测结果 / 数据源</span><select id="bundle"></select></label>
+    </div>
+  </div>
+</header>
+<aside aria-label="公开只读演示 · 已保存的实验与评测结果" style="margin:12px auto;padding:10px 18px;max-width:1160px;background:var(--wash);border-radius:8px;color:var(--ink)"><strong>公开只读演示 · 已保存的实验与评测结果</strong><br>可切换轮次和评测结果。此演示展示公开指标，不运行新实验。</aside>
+<main>
+  <section id="tab-native">
+    <div class="card" id="n-head"></div>
+    <div id="n-body"></div>
+  </section>
+  <section id="tab-ab" class="hidden">
+    <div class="card">
+      <h2>AlphaBench（FFO）因子评测</h2>
+      <div class="sub">对所选实验最终 SOTA 的全部因子计算 IC / Rank IC / ICIR / 换手；结果缓存，相同参数直接读取。</div>
+      <div class="row" style="margin-top:12px">
+        <label class="field"><span>数据源</span><select id="ab-provider"></select></label>
+        <label class="field"><span>股票池</span><select id="ab-market"></select></label>
+        <label class="field"><span>区间预设</span><select id="ab-preset"></select></label>
+        <label class="field"><span>开始</span><input id="ab-start" size="10"></label>
+        <label class="field"><span>结束</span><input id="ab-end" size="10"></label>
+        <label class="field"><span>标签</span><select id="ab-label">
+          <option value="close_return">Cₜ₊₁ / Cₜ − 1 · AlphaBench</option>
+          <option value="close_return_lag">Cₜ₊₂ / Cₜ₊₁ − 1 · RD-Agent</option></select></label>
+        <button class="btn primary" id="ab-go">读取已有结果</button>
+        <button class="btn" id="ab-force" hidden>重新评测</button>
+        <span id="ab-state"></span>
+      </div>
+      <p class="sub" id="ab-label-formula" style="margin-top:8px"></p>
+    </div>
+    <div id="ab-out"></div>
+    <div class="card"><h2>已缓存的 AlphaBench 评测</h2><div id="ab-cache" style="margin-top:10px"></div></div>
+  </section>
+</main>
+<style>[hidden]{display:none!important}</style>
+<script src="demo.js"></script>
+<script>
+function interfaceURL(value) {
+    const url = new URL(value,location.href);
+    if (document.documentElement.lang === 'en') url.searchParams.set('lang','en');
+    return url;
+}
+const languageButton = document.getElementById('language-switch');
+if (document.documentElement.lang === 'en') {
+    languageButton.textContent = '中文';
+    languageButton.setAttribute('aria-label','Switch to Chinese');
+}
+languageButton.onclick = () => {
+    const url = new URL(location.href);
+    if (document.documentElement.lang === 'en') url.searchParams.delete('lang');
+    else url.searchParams.set('lang','en');
+    if (url.pathname.endsWith('/')) url.pathname += 'index.html';
+        url.pathname = url.pathname.endsWith('-en.html')
+            ? url.pathname.replace('-en.html', '.html')
+            : url.pathname.replace('.html', '-en.html');
+        url.searchParams.delete('lang');
+        location.href = url.href;
+};
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f4=v=>v==null||Number.isNaN(v)?'—':Number(v).toFixed(4);
+const pct=v=>v==null?'—':(v*100).toFixed(2)+'%';
+const sign=v=>typeof v==='number'?(v>0?'pos':v<0?'neg':''):'';
+const SEG={train:'训练集',valid:'验证集',test:'测试集',holdout:'Holdout'};
+// Off the training universe the model never saw these stocks: name the period, not the dataset split.
+const SEG_WIN={train:'训练集窗口',valid:'验证集窗口',test:'测试集窗口',holdout:'Holdout 窗口'};
+let TRAIN_MARKET='csi300';
+const segName=x=>(x.universe===TRAIN_MARKET?SEG:SEG_WIN)[x.segment]||x.segment;
+const inSample=x=>x.segment==='train'&&x.universe===TRAIN_MARKET;
+const UNI={csi300:'CSI300',csi500:'CSI500',all:'全市场'};
+const focusHoldout=new URL(location).searchParams.get('segment')==='holdout';
+let holdoutVisited=false;
+let OPT=null,TAB='native',POLL=null,ABPOLL=null;
+const stopPoll=p=>{if(p)p.stop();};
+async function api(path,body){
+  const r=await demoFetch(interfaceURL(path),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok)throw new Error(j&&j.description||t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,300));
+  return j;
+}
+function updateResearchLink(run){
+  const url=demoLink('index.html');
+  if(run)url.searchParams.set('run',run);
+  $('research-link').href=url.href;
+}
+function setURL(){const u=new URL(location);u.searchParams.set('tab',TAB);u.searchParams.set('run',$('run').value);
+  if(TAB==='native'&&$('bundle').value)u.searchParams.set('bundle',$('bundle').value);else u.searchParams.delete('bundle');
+  history.replaceState(null,'',u);updateResearchLink($('run').value);}
+function setHTML(el,h){if(el&&el.__h!==h){el.__h=h;el.innerHTML=h;}}
+function poller(tick,ms){let stop=false,t=null;const run=async()=>{if(stop)return;if(!document.hidden)await tick();if(!stop)t=setTimeout(run,ms);};run();return{stop(){stop=true;clearTimeout(t);}};}
+function statusChip(state,text){const c=state==='complete'?'st-ok':state==='running'?'st-run':state==='failed'?'st-bad':state==='cancelled'?'st-cancel':state==='universe_incomplete'?'st-warn':'';
+  return `<span class="status ${c}"><i></i>${esc(text)}</span>`;}
+
+function expInfo(){return OPT.experiments.find(e=>e.name===$('run').value);}
+function fillBundles(prefer){
+  const run=$('run').value,list=OPT.bundles.filter(b=>b.run===run),e=expInfo();
+  if(!e){$('bundle').replaceChildren();return;}
+  const opts=list.map(b=>`<option value="b:${b.id}">已评测 · ${esc(b.provider_id||'未记录数据源')} · ${esc(b.name)}（${b.complete}/${b.partitions}）</option>`);
+  const done=new Set(list.map(b=>b.provider_id));
+  const gen=OPT.providers.filter(p=>!done.has(p.id)).map(p=>`<option value="p:${p.id}">生成新评测 · ${esc(p.id)}（${p.calendar[0]} → ${p.calendar[1]}）</option>`);
+  $('bundle').innerHTML=opts.join('')+(gen.length?`<optgroup label="尚未评测的数据源">${gen.join('')}</optgroup>`:'');
+  const holdoutBundle=focusHoldout&&list.reduce((best,b)=>b.holdout_complete>(best?.holdout_complete||0)?b:best,null);
+  const want=prefer&&[...$('bundle').options].some(o=>o.value===prefer)?prefer:holdoutBundle?'b:'+holdoutBundle.id:
+    (list.find(b=>b.provider_id===(e&&e.provider_id))?'b:'+list.find(b=>b.provider_id===e.provider_id).id:$('bundle').options[0]?.value);
+  if(want)$('bundle').value=want;
+}
+function switchTab(t){TAB=t;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  $('tab-native').classList.toggle('hidden',t!=='native');$('tab-ab').classList.toggle('hidden',t!=='ab');
+  $('f-bundle').classList.toggle('hidden',t!=='native');setURL();if(t==='native'){stopPoll(ABPOLL);loadNative();}else abInit();}
+
+/* ---------------- native tab ---------------- */
+async function loadNative(){
+  stopPoll(POLL);setURL();const v=$('bundle').value,e=expInfo();
+  $('n-head').innerHTML=headHTML(e);
+  if(!e){$('n-body').innerHTML='<div class="card empty">实验目录中暂无可评测的运行</div>';return;}
+  if(!v){$('n-body').innerHTML='<div class="card empty">没有可用的数据源</div>';return;}
+  if(v.startsWith('p:'))return nativeGenerate(v.slice(2),false);
+  $('n-body').classList.add('fade');
+  try{const j=await api('/api/native/'+v.slice(2));renderNative(j);if(j.job?.state==='running')POLL=poller(async()=>{const next=await api('/api/native/'+v.slice(2));renderNative(next);if(next.job?.state!=='running')stopPoll(POLL);},15000);}catch(err){$('n-body').innerHTML=`<div class="card"><div class="err">${esc(err.message)}</div></div>`;}
+  $('n-body').classList.remove('fade');
+}
+function headHTML(e){if(!e)return '';
+  return `<h2>${esc(e.name)}</h2><div class="sub">最新 checkpoint ${esc(e.checkpoint)} · 训练数据 <code>${esc(e.provider||'未记录')}</code></div>
+  <div class="chips"><span class="chip">${esc(Array.isArray(e.modules) ? (e.modules.length ? `Agent：${e.modules.join('、')}` : 'RD-Agent-Plus基线') : 'Agent：—')}</span>
+  <span class="chip">seed ${esc(e.seed)}</span><span class="chip">LLM ${esc(e.chat_model||'—')}</span></div>
+  ${e.datav1?'<div class="note">datav1 实验使用自有 provider 与 DataV1DL 特征，不支持跨数据源原生评测与 Qlib 表达式评测。</div>':''}`;}
+function nativeGenerate(pid,force){
+  const p=OPT.providers.find(x=>x.id===pid);
+  $('n-body').innerHTML=`<div class="card"><h2>在 ${esc(pid)} 上生成原生评测</h2>
+   <div class="sub">冻结该实验最新 checkpoint 的 SOTA 模型与已拟合归一化器，不重训；在 CSI300 / CSI500 / 全市场的训练、验证、测试${p&&p.calendar[1]>='2021-03-01'?'、Holdout（2021-01-04 至 '+esc(p.calendar[1])+'）':''}上重新预测并回测，生成与 19901 相同的报告。按股票池和时间窗口依次计算；全市场 Holdout 最后完成，长窗口可能超过 40 分钟。自动选择空闲 GPU。</div>
+   ${p&&p.symlink_to?`<div class="note"><b>${esc(pid)}</b> 是软链接，当前指向 <code>${esc(p.symlink_to)}</code>；评测按解析后的真实路径记录。</div>`:''}
+   <div class="row" style="margin-top:12px"><button class="btn primary" id="n-gen">开始评测</button><span id="n-state"></span></div></div>`;
+  $('n-gen').onclick=()=>startNative(pid,force);
+}
+async function startNative(pid,force,extend){
+  try{const r=await api('/api/native/run',{run:$('run').value,provider:pid,force,extend});watchNative(r.key);}
+  catch(err){$('n-state').innerHTML=`<span class="neg">${esc(err.message)}</span>`;}}
+function watchNative(key){
+  const tick=async()=>{let j;try{j=await api('/api/native/job/'+key);}catch(e){return;}
+    const s=j.status||{},done=(j.partitions_done||[]).join('、')||'—';
+    setHTML($('n-state'),statusChip(s.state,s.state==='running'?`运行中 · ${s.stage||''} · 已完成分区：${done}`:s.state==='complete'?'完成':s.state==='cancelled'?'已停止':'失败'));
+    if(s.state==='running'){if(j.bundle_id){const next=await api('/api/native/'+j.bundle_id);renderNative(next);}return;}
+    stopPoll(POLL);
+    if(s.state==='failed'&&$('n-body'))$('n-body').insertAdjacentHTML('beforeend',`<div class="card"><h2>任务日志</h2><div class="err">${esc(s.error||'')}\n\n${esc(j.log_tail||'')}</div></div>`);
+    if(j.bundle_id){OPT=await api('/api/options');fillBundles('b:'+j.bundle_id);loadNative();}
+  };stopPoll(POLL);POLL=poller(tick,15000);}
+const STATUS={pending:'尚未完成（排队或计算中）',complete:'完成',failed:'失败',running:'运行中',cancelled:'已停止',universe_incomplete:'股票池不全'};
+const math=tex=>ResearchMath.math(tex);
+function formulaList(definitions){
+  return `<dl class="formula-definitions">${definitions.map(([label,tex])=>
+    `<div><dt>${label}</dt><dd class="formula-block">${math(tex)}</dd></div>`).join('')}</dl>`;
+}
+function signalFormulas(){
+  return formulaList([
+    ['每日 IC',String.raw`\mathrm{IC}_t=\operatorname{corr}_{i}(s_{i,t},y_{i,t})`],
+    ['每日 Rank IC',String.raw`\mathrm{RankIC}_t=\operatorname{Spearman}_{i}(s_{i,t},y_{i,t})`],
+    ['ICIR（不年化）',String.raw`\mathrm{ICIR}=\frac{\operatorname{mean}_t(\mathrm{IC}_t)}
+      {\operatorname{std}_t(\mathrm{IC}_t)}`],
+  ]);
+}
+function calculationGuide(){
+  return `<div class="card formula"><h2>计算口径</h2>
+    <p>以交易日为单位，${math('p_t')} 为组合收益，${math('c_t')} 为交易成本，${math('b_t')} 为基准收益，${math('T')} 为交易日数。年化系数取 238。</p>
+    ${formulaList([
+      ['扣费后超额收益',String.raw`r_t=p_t-c_t-b_t`],
+      ['年化超额收益（ARR）',String.raw`\mathrm{ARR}=238\,\operatorname{mean}_t(r_t)`],
+      ['超额信息比率（IR）',String.raw`\mathrm{IR}=\frac{\operatorname{mean}_t(r_t)}{\operatorname{std}_{\text{样本}}(r_t)}\sqrt{238}`],
+      ['超额最大回撤',String.raw`S_t=\sum_{s=1}^{t}r_s\,,\quad \mathrm{MDD}=\min_t\bigl(S_t-\max_{u\le t}S_u\bigr)`],
+      ['组合净值（扣费）',String.raw`V_t=\prod_{s=1}^{t}(1+p_s-c_s)`],
+      ['累计净收益（含市场）',String.raw`V_T-1`],
+      ['年化净收益（含市场）',String.raw`V_T^{238/T}-1`],
+      ['复利超额净值',String.raw`\prod_{s=1}^{t}(1+r_s)`],
+      ['加法超额净值',String.raw`1+\sum_{s=1}^{t}r_s`],
+    ])}
+    <p>净收益包含基准自身涨跌。年化净收益采用几何年化，年化超额收益采用算术年化。</p>
+    <p>下列信号指标以股票 ${math('i')} 为单位，${math('s_{i,t}')} 是预测评分，${math('y_{i,t}')} 是收益标签。</p>
+    ${signalFormulas()}</div>`;
+}
+function renderNative(j){
+  const r=j.results,snap=j.snapshot,b=j.bundle,prov=j.report.data_provenance||{},ex=j.extras||{};
+  TRAIN_MARKET=snap.training_market||j.training_market||'csi300';
+  const files=n=>`/files/${b.id}/${n}`;const dl=new Set(j.downloads);
+  const warn=r.some(x=>x.universe_warning);
+  let h=`<div class="card"><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2>冻结 SOTA 评测</h2>
+    ${statusChip(j.job?.state==='running'?'running':b.complete+(b.unavailable||0)===b.partitions?'complete':'failed',`${b.complete}/${b.partitions} 个分区完成${b.unavailable?` · ${b.unavailable} 个分区数据源股票池不全，无法评测`:''}`)}
+    <span class="spacer"></span>${r.some(z=>z.segment==='train')?'':'<button class="btn primary" id="n-train" hidden title="复制本评测并只补算训练集分区，原目录不改">补充训练集指标与曲线</button>'}<button class="btn" id="n-redo" hidden title="在同一数据源上重新生成（覆盖 UI 生成的评测）">重新评测</button></div>
+    <div id="n-state" class="sub">${j.job?.state==='running'?'评测运行中 · '+esc(j.job.stage||'')+'；每 15 秒自动更新，未完成分区暂不显示指标。':j.job?.state==='cancelled'?'评测已停止，已完成的分区仍可查看。':''}</div>
+    <div class="links" style="margin-top:6px">${dl.has('scores_summary.parquet')?`<a href="${files('scores_summary.parquet')}">全部股票-date-score 汇总（Parquet）</a>`:''}
+      ${dl.has('scores_manifest.json')?`<a href="${files('scores_manifest.json')}" target="_blank">文件清单与哈希</a>`:''}
+      <a href="snapshot.json" target="_blank">公开指标 JSON</a>${dl.has('report.html')?`<a href="${files('report.html')}" target="_blank">静态报告</a>`:''}
+      ${dl.has('snapshot.json')?`<a href="${files('snapshot.json')}" target="_blank">snapshot.json</a>`:''}</div>
+    <div class="meta">
+      <div><b>原运行</b><span><code>${esc(snap.run)}</code></span></div>
+      <div><b>冻结 checkpoint</b><span>${esc(b.checkpoint)}</span></div>
+      <div><b>冻结工作区</b><span><code>${esc(snap.workspace)}</code></span></div>
+      <div><b>数据源</b><span><code>${esc(prov.provider||'未记录')}</code>${prov.calendar?` · 日历 ${esc(prov.calendar[0])} → ${esc(prov.calendar[1])}`:''}</span></div>
+      <div><b>评测目录</b><span><code>${esc(b.dir)}</code></span></div>
+      <div><b>选择方式</b><span>${esc(snap.selection||'')}</span></div>
+    </div>
+    <div class="note">${warn?'<b>注意：</b>本地 csi300/csi500 股票池每日数量超过正式指数规模，以下为 provider 同名股票池诊断，不是官方指数成分回测。':'<b>注意：</b>股票池以本地 provider 的历史成分文件为准，未经外部核验。'}
+      ${r.some(z=>z.segment==='train')?`<b>${esc(UNI[TRAIN_MARKET]||TRAIN_MARKET)} 训练集为样本内结果</b>（模型与归一化器在该区间、该股票池上拟合），只用于对照过拟合程度，不能当作策略表现；其他股票池的“训练集窗口”只是同一时间段，模型没有在这些股票上拟合，但时间上仍与训练重叠，也不是样本外。`:''}验证集用于早停，原测试集用于 SOTA 筛选，二者均不是独立留出集。holdout 为冻结模型的后续时间窗口。跨股票池使用原训练归一化器，不重训。全市场指本地 Qlib provider 的 all 股票池；成分范围以其历史文件为准。</div>`;
+  const best=x=>r.filter(z=>z.status==='complete'&&z.segment===x);
+  const tile=(l,v,d)=>`<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  const t=r.find(z=>z.universe===(snap.training_market||'csi300')&&z.segment==='test')||r.find(z=>z.segment==='test');
+  if(t)h+=`<div class="tiles">${tile(`${UNI[t.universe]||t.universe} 测试 IR`,f4(t.ir),'扣费超额，年化 238')}${tile('超额 ARR',pct(t.arr),'mean(r) × 238')}
+     ${tile('超额 MDD',pct(t.mdd),'加法累计口径')}${tile('IC / Rank IC',`${f4(t.ic)}`,`Rank IC ${f4(t.rank_ic)}`)}
+     ${tile('每日股票数（中位）',t.daily_stock_count?t.daily_stock_count.median:'—',t.daily_stock_count?`最小 ${t.daily_stock_count.min} / 最大 ${t.daily_stock_count.max}`:'')}</div>`;
+  h+=`<h3>全部分区指标</h3><div class="tbl-wrap"><table class="sortable"><thead><tr>
+    <th class="l s">股票池</th><th class="l s">区间</th><th class="l s">状态</th><th class="s">IC</th><th class="s">Rank IC</th><th class="s">ICIR</th><th class="s">Rank ICIR</th>
+    <th class="s">超额 ARR</th><th class="s">IR</th><th class="s">超额 MDD</th>
+    <th class="s" title="整段区间累计，含基准自身涨跌">累计净收益（含市场）</th><th class="s" title="按 238 个交易日进行几何年化">年化净收益</th><th class="s">评分行数</th><th class="s">每日股票数（中位）</th></tr></thead><tbody>`;
+  for(const x of r){h+=`<tr><td class="l">${esc(UNI[x.universe]||x.universe)}${x.universe_warning?' <span class="warn-dot" title="股票池超过正式指数规模">!</span>':''}</td>
+    <td class="l">${esc(segName(x))}${inSample(x)?' <span class="chip" title="模型在该区间、该股票池上拟合">样本内</span>':x.segment==='train'?' <span class="chip" title="同一时间段，但模型没有在这些股票上拟合（训练池为 '+esc(UNI[TRAIN_MARKET]||TRAIN_MARKET)+'）">训练期·跨池</span>':''}</td><td class="l">${statusChip(x.status,x.status==='pending'&&j.job?.state==='cancelled'?'停止前未完成':STATUS[x.status]||x.status)}</td>`
+    +['ic','rank_ic','icir','rank_icir','arr','ir','mdd'].map(k=>`<td class="num ${['arr','ir'].includes(k)?sign(x[k]):''}">${f4(x[k])}</td>`).join('')
+    +`<td class="num ${sign(x.portfolio_net_total_return)}">${pct(x.portfolio_net_total_return)}</td><td class="num ${sign(x.portfolio_net_annualized_return)}">${pct(x.portfolio_net_annualized_return)}</td>`
+    +`<td class="num">${x.rows??'—'}</td><td class="num">${x.daily_stock_count?x.daily_stock_count.median:'—'}</td></tr>`;}
+  h+=`</tbody></table></div><p class="sub">收益数字为小数，0.10 = 10%（累计与年化净收益以百分比显示）。超额 ARR、IR、超额 MDD 是扣费后相对 SH000300 的超额口径；累计和年化净收益包含基准自身涨跌。Qlib 年化系数 238；所有股票池本地回测保留原 SH000300 收益基准、Top50/换5及交易成本。</p></div>`;
+  const holdout=r.filter(x=>x.segment==='holdout');
+  if(holdout.length||focusHoldout){
+    h+=`<section class="card holdout" id="holdout-results" aria-labelledby="holdout-title">
+      <h2 id="holdout-title">Holdout 留出期</h2>
+      <div class="sub">冻结模型在研究回测期之后的表现。以下按股票池列出实际覆盖日期和完成状态。</div>
+      ${holdout.length?`<ul class="holdout-list">${holdout.map(x=>`<li>
+        <a href="#holdout-${esc(x.universe)}">${esc(UNI[x.universe]||x.universe)} · 分区详情</a>
+        <span>${x.status==='complete'?esc((x.dates||[]).join(' → ')||'日期未登记'):x.status==='pending'&&j.job?.state==='cancelled'?'停止前未完成':'未完成 · 见分区状态'}</span>
+      </li>`).join('')}</ul>`:'<p class="sub">当前选择的评测结果暂无留出期分区。</p>'}
+    </section>`;
+  }
+  h+=`<div class="card"><h2>分区详情与净值</h2><div class="sub">悬停曲线查看逐日数值；“复利超额”与“加法超额”是不同定义，不能混用。</div><div class="parts" style="margin-top:12px">`;
+  for(const x of r){const rel=`${x.universe}/${x.segment}`,c=x.daily_stock_count;
+    h+=`<div class="part"${x.segment==='holdout'?` id="holdout-${esc(x.universe)}"`:''}><h4>${esc(UNI[x.universe]||x.universe)} · ${esc(segName(x))} ${statusChip(x.status,'')}${inSample(x)?'<span class="chip">样本内 · 模型在此拟合</span>':x.segment==='train'?'<span class="chip">训练期 · 跨股票池</span>':''}</h4>
+     ${x.universe_warning?`<div class="note" style="margin:8px 0">${esc(x.universe_warning)}</div>`:''}
+     <div class="kv">${x.requested_dates? `<span>评测窗口 ${esc(x.requested_dates.join(' → '))}</span>`:''}<span>${x.requested_dates?'实际预测日期':'日期'} ${esc((x.dates||[]).join(' → '))}</span><span>预测来源 ${esc(x.prediction_source||'—')}</span>
+       ${c?`<span>每日股票数（最小/中位/最大）${c.min} / ${c.median} / ${c.max}</span>`:''}
+       ${x.device?`<span>设备 ${esc(x.device)}</span>`:''}${x.excluded_index_rows?`<span>剔除指数行 ${x.excluded_index_rows}${x.excluded_indices?'（'+esc(x.excluded_indices.join('、'))+'）':''}</span>`:''}
+       ${x.portfolio_net_total_return!=null?`<span title="整段区间累计，含基准自身涨跌">累计净收益（含市场） ${pct(x.portfolio_net_total_return)}</span>`:''}
+       ${x.portfolio_net_annualized_return!=null?`<span title="按 238 个交易日进行几何年化">年化净收益 ${pct(x.portfolio_net_annualized_return)}</span>`:''}</div>
+     ${x.error?`<div class="err">${esc(x.error)}</div>`:''}
+     ${x.unavailable_reason?`<div class="note" style="margin:8px 0"><b>未回测：</b>数据源在此区间的股票池不完整，${esc(x.unavailable_reason)}。IC 只基于少数有数据的股票，不可与其他分区比较。</div>`:''}
+     ${x.evaluation_provider?`<div class="note" style="margin:8px 0">本分区评估数据源 <code>${esc(x.evaluation_provider)}</code>。历史成分与缺失行情已在独立备份中补齐，使用同一冻结模型重新预测和回测。</div>`:''}
+     ${x.benchmark_source?`<div class="note" style="margin:8px 0"><b>基准来源：</b>本数据源的 ${esc(x.benchmark_source.code)} 只到 ${esc(x.benchmark_source.evaluation_provider_last_day)}；此区间使用 <code>${esc(x.benchmark_source.source_provider)}</code> 的同一指数（${esc(x.benchmark_source.verified_overlap.join(' → '))} 共 ${x.benchmark_source.verified_overlap_days} 个重叠交易日的日收益逐日相等，最大差 ${x.benchmark_source.max_abs_return_diff}）。</div>`:''}
+     <div class="links">${x.files.includes('scores.parquet')?`<a href="${files(rel+'/scores.parquet')}">股票-date-score Parquet</a>`:''}
+       ${x.files.includes('scores.csv')?`<a href="${files(rel+'/scores.csv')}">CSV</a>`:''}${x.files.includes('nav.csv')?`<a href="snapshot.json">公开净值 JSON</a>`:''}
+       ${x.files.includes('daily_returns.parquet')?`<a href="${files(rel+'/daily_returns.parquet')}">每日收益</a>`:''}
+       ${x.files.includes('nav.png')?`<a href="${files(rel+'/nav.png')}" target="_blank">原始净值图</a>`:''}</div>
+     ${x.files.includes('nav.csv')?`<div class="chart" data-u="${esc(x.universe)}" data-s="${esc(x.segment)}"></div>`:''}</div>`;}
+  h+=`</div></div>`;
+  h+=calculationGuide();
+  const ab=ex['alphabench_transfer.json'];
+  if(ab){h+=`<div class="card"><h2>AlphaBench 因子迁移（静态结果）</h2><p class="sub">${esc(ab.protocol)}。2021 验证；2022 为部分测试区间，官方测试截至 2025，本地数据未覆盖完整区间。逐因子结果见 <a href="${files('alphabench_transfer.json')}" target="_blank">JSON</a>。AlphaBench 标签为 ${math(ResearchMath.labels.close_return)}，RD-Agent 训练标签为 ${math(ResearchMath.labels.close_return_lag)}。未在这些结果上重选因子或方向。要对任意实验重新计算，请切换到“AlphaBench 因子评测”标签。</p>
+    <div class="tbl-wrap"><table class="sortable"><thead><tr><th class="l s">因子</th><th class="l s">区间</th><th class="l s">状态</th><th class="s">IC</th><th class="s">Rank IC</th><th class="s">ICIR</th></tr></thead><tbody>`
+    +ab.results.map(x=>{const m=x.metrics||{};return `<tr><td class="l">${esc(x.name)}</td><td class="l">${esc(x.segment)}</td><td class="l">${esc(x.status)}</td><td class="num ${sign(m.ic)}">${f4(m.ic)}</td><td class="num ${sign(m.rank_ic)}">${f4(m.rank_ic)}</td><td class="num">${f4(m.icir)}</td></tr>`}).join('')
+    +`</tbody></table></div></div>`;}
+  $('n-body').innerHTML=h;sortable($('n-body'));
+  if(focusHoldout&&!holdoutVisited){
+    holdoutVisited=true;
+    requestAnimationFrame(()=>$('holdout-results')?.scrollIntoView());
+  }
+  if($('n-train'))$('n-train').onclick=()=>{const pid=b.provider_id;if(!pid)return;
+    startNative(pid,false,b.id);};
+  $('n-redo').onclick=()=>{const pid=b.provider_id;if(!pid)return;if(!b.ui_generated&&!confirm('这是手工生成的评测目录；将在 UI 任务目录中按同一数据源重新生成，不会修改原目录。继续？'))return;
+    startNative(pid,true);};
+  loadCharts(b.id);
+}
+/* ---------------- NAV charts (SVG, crosshair + tooltip) ---------------- */
+const SERIES=[['portfolio_net','组合净值（扣费）','--s1'],['benchmark','基准 SH000300','--s2'],['excess_compounded','复利超额','--s3'],['excess_additive','加法超额','--s4']];
+async function loadCharts(bid){for(const el of document.querySelectorAll('.chart')){
+  try{const d=await api(`/api/native/${bid}/nav/${el.dataset.u}/${el.dataset.s}`);drawChart(el,d);}catch(e){el.innerHTML='<div class="muted">净值数据读取失败</div>';}}}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function drawChart(el,d){
+  const W=640,H=316,M={l:46,r:12,t:18,b:24},panels=[[0,1,'组合与基准'],[2,3,'超额']];
+  const n=d.date.length,ph=(H-M.t-M.b-28)/2,x=i=>M.l+i*(W-M.l-M.r)/Math.max(1,n-1);
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="净值曲线">`;
+  const ys=[];
+  panels.forEach(([a,b,title],pi)=>{
+    const top=M.t+pi*(ph+28),vals=[...d[SERIES[a][0]],...d[SERIES[b][0]]].filter(v=>v!=null);
+    let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.06||.01;lo-=pad;hi+=pad;
+    const y=v=>top+ph-(v-lo)/(hi-lo)*ph;ys.push(y);
+    const ticks=niceTicks(lo,hi,4);
+    svg+=`<text x="${M.l}" y="${top-8}" font-size="10" fill="${css('--muted')}">${title}</text>`;
+    for(const t of ticks){if(t<lo||t>hi)continue;svg+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--grid')}" stroke-width="1"/>
+      <text x="${M.l-6}" y="${y(t)+3}" font-size="10" text-anchor="end" fill="${css('--muted')}" style="font-variant-numeric:tabular-nums">${t.toFixed(2)}</text>`;}
+    if(1>=lo&&1<=hi)svg+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y(1)}" y2="${y(1)}" stroke="${css('--axis')}" stroke-width="1"/>`;
+    for(const k of[a,b]){const[key,,c]=SERIES[k];let p='';d[key].forEach((v,i)=>{if(v==null)return;p+=(p?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);});
+      svg+=`<path d="${p}" fill="none" stroke="${css(c)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      const last=d[key][n-1];if(last!=null)svg+=`<circle cx="${x(n-1)}" cy="${y(last)}" r="4" fill="${css(c)}" stroke="${css('--surface')}" stroke-width="2"/>`;}
+  });
+  const years=[];d.date.forEach((s,i)=>{const yr=s.slice(0,4);if(!years.length||years[years.length-1][0]!==yr)years.push([yr,i]);});
+  const step=Math.ceil(years.length/7);years.forEach(([yr,i],k)=>{if(k%step)return;svg+=`<text x="${x(i)}" y="${H-6}" font-size="10" fill="${css('--muted')}" text-anchor="${i===0?'start':'middle'}">${yr}</text>`;});
+  svg+=`<line class="xh" x1="0" x2="0" y1="${M.t}" y2="${H-M.b}" stroke="${css('--axis')}" stroke-width="1" visibility="hidden"/>`;
+  svg+=`<g class="dots"></g><rect x="${M.l}" y="${M.t}" width="${W-M.l-M.r}" height="${H-M.t-M.b}" fill="transparent" tabindex="0" style="cursor:crosshair"/></svg>`;
+  el.innerHTML=svg+`<div class="legend">${SERIES.map(([,l,c])=>`<span><i style="background:${css(c)}"></i>${l}</span>`).join('')}</div><div class="tip"></div>`;
+  const s=el.querySelector('svg'),hit=s.querySelector('rect'),xh=s.querySelector('.xh'),dots=s.querySelector('.dots'),tip=el.querySelector('.tip');
+  const show=i=>{i=Math.max(0,Math.min(n-1,i));const X=x(i);xh.setAttribute('x1',X);xh.setAttribute('x2',X);xh.setAttribute('visibility','visible');
+    dots.innerHTML=SERIES.map(([k,,c],si)=>d[k][i]==null?'':`<circle cx="${X}" cy="${ys[si<2?0:1](d[k][i])}" r="4" fill="${css(c)}" stroke="${css('--surface')}" stroke-width="2"/>`).join('');
+    tip.innerHTML='';const dd=document.createElement('div');dd.className='d';dd.textContent=d.date[i];tip.appendChild(dd);
+    for(const[k,l,c]of SERIES){const row=document.createElement('div');row.className='r';const left=document.createElement('span');
+      const key=document.createElement('i');key.style.background=css(c);left.appendChild(key);left.appendChild(document.createTextNode(' '+l));
+      const v=document.createElement('b');v.textContent=d[k][i]==null?'—':d[k][i].toFixed(4);row.appendChild(left);row.appendChild(v);tip.appendChild(row);}
+    const box=s.getBoundingClientRect(),px=X/W*box.width;tip.style.display='block';
+    tip.style.left=(px+tip.offsetWidth+16>box.width?px-tip.offsetWidth-12:px+12)+'px';tip.style.top='8px';s.dataset.i=i;};
+  const hide=()=>{xh.setAttribute('visibility','hidden');dots.innerHTML='';tip.style.display='none';};
+  hit.addEventListener('pointermove',ev=>{const b=s.getBoundingClientRect(),X=(ev.clientX-b.left)/b.width*W;show(Math.round((X-M.l)/(W-M.l-M.r)*(n-1)));});
+  hit.addEventListener('pointerleave',hide);hit.addEventListener('blur',hide);
+  hit.addEventListener('focus',()=>show(n-1));
+  hit.addEventListener('keydown',ev=>{const i=+(s.dataset.i||n-1);if(ev.key==='ArrowLeft'){show(i-1);ev.preventDefault();}if(ev.key==='ArrowRight'){show(i+1);ev.preventDefault();}});
+}
+function niceTicks(lo,hi,n){const span=hi-lo,step0=span/n,mag=10**Math.floor(Math.log10(step0)),err=step0/mag;
+  const step=(err>=7.5?10:err>=3.5?5:err>=1.5?2:1)*mag,out=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-12;v+=step)out.push(+v.toFixed(10));return out;}
+
+/* ---------------- sortable tables ---------------- */
+function sortable(root){root.querySelectorAll('table.sortable').forEach(tbl=>tbl.querySelectorAll('th.s').forEach((th,i)=>th.onclick=()=>{
+  const tb=tbl.tBodies[0],rows=[...tb.rows],dir=th.dataset.dir==='d'?1:-1;tbl.querySelectorAll('th').forEach(t=>delete t.dataset.dir);th.dataset.dir=dir===1?'a':'d';
+  rows.sort((a,b)=>{const x=a.cells[i].textContent.trim(),y=b.cells[i].textContent.trim(),nx=parseFloat(x),ny=parseFloat(y);
+    return(isNaN(nx)||isNaN(ny)?x.localeCompare(y,'zh'):nx-ny)*dir;});rows.forEach(r=>tb.appendChild(r));}));}
+
+/* ---------------- AlphaBench tab ---------------- */
+let abReady=false,abRevision=0,abActiveRun=null,abDisplayedJob=null;
+function selectCachedTest(experiment,rows,presets,providers){
+  if(!experiment)return null;
+  const byId=new Map(providers.map(p=>[p.id,p]));
+  for(const id of ['rd_test','ab_test_2022','rd_default_test']){
+    const preset=presets.find(p=>p.id===id);
+    if(!preset)continue;
+    const matches=rows.filter(row=>{
+      const provider=byId.get(row.provider);
+      return row.run===experiment.name&&row.state==='complete'&&row.succeeded>0&&provider?.markets.includes(row.market)
+        &&row.start===preset.start&&row.end===(provider.calendar[1]<preset.end?provider.calendar[1]:preset.end);
+    });
+    if(matches.length){
+      const preferred=matches.find(row=>row.checkpoint===experiment.checkpoint&&
+        row.provider===experiment.provider_id&&row.market===experiment.market)
+        ||matches.find(row=>row.checkpoint===experiment.checkpoint)||matches[0];
+      return {row:preferred,preset};
+    }
+  }
+  return null;
+}
+async function abInit(reset=false){
+  const first=!abReady;
+  if(first){
+    abReady=true;
+    $('ab-provider').innerHTML=OPT.providers.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.id)+'（'+p.calendar[0]+' → '+p.calendar[1]+'）</option>').join('');
+    $('ab-preset').onchange=()=>{
+      const p=abPresetList().find(x=>x.id===$('ab-preset').value);
+      if(p){$('ab-start').value=p.start;$('ab-end').value=p.end;}
+      abLookup();
+    };
+    $('ab-provider').onchange=()=>{abMarkets();abLookup();};
+    ['ab-market','ab-label'].forEach(i=>$(i).onchange=abLookup);
+    ['ab-start','ab-end'].forEach(i=>$(i).onchange=()=>{$('ab-preset').value='';abLookup();});
+    $('ab-go').onclick=abLookup;
+  }
+  const experiment=expInfo();
+  if(!first&&!reset&&abActiveRun===experiment?.name){
+    if(abDisplayedJob)abWatch(abDisplayedJob);else abLookup();
+    abCache();return;
+  }
+  abDisplayedJob=null;
+  stopPoll(ABPOLL);
+  const revision=++abRevision;
+  const presets=abPresetList();
+  const query=first?new URL(location).searchParams:new URLSearchParams();
+  const preset=presets.find(p=>p.id===query.get('preset'))||presets.find(p=>p.id==='ab_test_2022')||presets[0];
+  const requestedProvider=query.get('provider');
+  const provider=OPT.providers.find(p=>p.id===requestedProvider)||OPT.providers.find(p=>p.id===experiment?.provider_id)||OPT.providers[0];
+  abPresets();
+  if(preset){
+    $('ab-preset').value=preset.id;$('ab-start').value=preset.start;$('ab-end').value=preset.end;
+  }
+  if(provider)$('ab-provider').value=provider.id;
+  $('ab-market').value=experiment?.market||'';
+  abMarkets(experiment?.market);
+  $('ab-label').value=Object.hasOwn(ResearchMath.labels,query.get('label'))?query.get('label'):'close_return';
+  if(['preset','provider','label'].some(key=>query.has(key))){abActiveRun=experiment?.name;abLookup();abCache();return;}
+  $('ab-out').replaceChildren();
+  $('ab-state').textContent='正在读取测试集缓存…';
+  let rows;
+  try{rows=await api('/api/ab/cache');}catch{rows=[];}
+  if(revision!==abRevision||TAB!=='ab')return;
+  abActiveRun=experiment?.name;
+  abCache(rows);
+  const cached=selectCachedTest(experiment,rows,presets,OPT.providers);
+  if(!cached){abLookup();return;}
+  const {row,preset:cachedPreset}=cached;
+  applyCachedAlphaBench(row,cachedPreset.id);
+  abWatch(row.key);
+}
+function abPresetList(){const e=expInfo(),w=(e&&e.windows)||{},own=[];
+  const name={train:'训练集',valid:'验证集',test:'测试集'};
+  for(const k of['train','valid','test'])if(w[k])own.push({id:'rd_'+k,label:`RD-Agent ${name[k]} ${w[k][0]} → ${w[k][1]}`,start:w[k][0],end:w[k][1],group:'本实验窗口'});
+  // RD-Agent defaults are always listed (train/valid/test), even when this experiment's own windows match them.
+  const rd=p=>p.id==='rd_test'||p.id.startsWith('rd_default_');
+  return own.concat(OPT.presets.filter(rd).map(p=>({...p,id:p.id==='rd_test'?'rd_default_test':p.id,group:'RD-Agent 默认'})),
+    OPT.presets.filter(p=>!rd(p)).map(p=>({...p,group:'AlphaBench'})));}
+function abPresets(){const list=abPresetList(),g={};list.forEach(p=>(g[p.group]=g[p.group]||[]).push(p));
+  $('ab-preset').innerHTML=Object.entries(g).map(([k,v])=>`<optgroup label="${esc(k)}">${v.map(p=>`<option value="${p.id}">${esc(p.label)}</option>`).join('')}</optgroup>`).join('')+'<option value="">自定义</option>';}
+function abMarkets(preferred){
+  const p=OPT.providers.find(x=>x.id===$('ab-provider').value),keep=preferred||$('ab-market').value||'csi300';
+  if(!p){$('ab-market').replaceChildren();return;}
+  $('ab-market').replaceChildren(...p.markets.map(m=>new Option(m,m)));
+  $('ab-market').value=p.markets.includes(keep)?keep:p.markets[0];
+}
+function applyCachedAlphaBench(row,preset){
+  $('ab-provider').value=row.provider;abMarkets(row.market);
+  $('ab-start').value=row.start;$('ab-end').value=row.end;$('ab-label').value=row.label;
+  $('ab-preset').value=preset;
+  renderLabelFormula();
+}
+function abParams(){return{run:$('run').value,provider:$('ab-provider').value,market:$('ab-market').value,start:$('ab-start').value,end:$('ab-end').value,label:$('ab-label').value};}
+function renderLabelFormula(){
+  const tex=ResearchMath.labels[$('ab-label').value];
+  $('ab-label-formula').innerHTML=tex?'标签公式 '+math(tex)+' · C 表示收盘价，t 表示当前交易日。':'';
+}
+async function abLookup(){const revision=++abRevision;abDisplayedJob=null;abActiveRun=expInfo()?.name;renderLabelFormula();stopPoll(ABPOLL);$('ab-out').innerHTML='';$('ab-state').innerHTML='';
+  const e=expInfo();if(e&&e.datav1){$('ab-out').innerHTML='<div class="card"><div class="note">datav1 实验使用自有 provider 与 DataV1DL 特征，无法用 Qlib 表达式评测。</div></div>';}
+  try{const r=await api('/api/ab/lookup',abParams());
+    if(revision!==abRevision||TAB!=='ab')return;
+    if(r.has_result||['running','cancelled'].includes(r.status.state))abWatch(r.key);else $('ab-state').innerHTML='<span class="muted">此组合没有公开结果</span>';
+  }catch(err){if(revision===abRevision&&TAB==='ab')$('ab-state').innerHTML=`<span class="neg">${esc(err.message)}</span>`;}}
+async function abStart(force){const revision=++abRevision;stopPoll(ABPOLL);
+  try{const r=await api('/api/ab/run',{...abParams(),force});if(revision===abRevision&&TAB==='ab'){abWatch(r.key);abCache();}}catch(err){if(revision===abRevision&&TAB==='ab')$('ab-state').innerHTML=`<span class="neg">${esc(err.message)}</span>`;}}
+function abWatch(key){abDisplayedJob=key;abActiveRun=expInfo()?.name;const revision=abRevision;const tick=async()=>{let j;try{j=await api('/api/ab/job/'+key);}catch(e){return;}if(revision!==abRevision||TAB!=='ab')return;const s=j.status||{};
+  if(s.state==='running'){setHTML($('ab-state'),statusChip('running','运行中 · '+(s.stage||'')));return;}
+  stopPoll(ABPOLL);
+  if(s.state==='cancelled'){$('ab-state').innerHTML=statusChip('cancelled','已停止');}
+  else if(s.state==='failed'){$('ab-state').innerHTML=statusChip('failed','失败');$('ab-out').innerHTML=`<div class="card"><div class="err">${esc(s.error||'')}\n\n${esc(j.log_tail||s.traceback||'')}</div></div>`;}
+  else{$('ab-state').innerHTML=statusChip('complete','完成 · '+(s.finished?new Date(s.finished*1000).toLocaleString():''));abRender(j);}
+  abCache();};stopPoll(ABPOLL);ABPOLL=poller(tick,5000);}
+function abSummary(rows){const ok=rows.filter(r=>r.status==='complete');if(!ok.length)return null;const m=k=>ok.reduce((a,r)=>a+(r.metrics[k]||0),0)/ok.length;
+  return{n:ok.length,ic:m('ic'),rank_ic:m('rank_ic'),icir:m('icir'),rank_icir:m('rank_icir'),turnover:m('turnover'),abs:ok.reduce((a,r)=>a+Math.abs(r.metrics.rank_ic||0),0)/ok.length,pos:ok.filter(r=>r.metrics.rank_ic>0).length};}
+function abTable(rows,title,sub){if(!rows.length)return'';const s=abSummary(rows);
+  let h=`<div class="card"><h2>${title}<span class="muted" style="font-weight:400"> · ${rows.length} 个</span></h2><div class="sub">${sub}</div>`;
+  if(s)h+=`<div class="tiles"><div class="tile"><div class="l">平均 Rank IC</div><div class="v">${f4(s.rank_ic)}</div><div class="d">平均 |Rank IC| ${f4(s.abs)}</div></div>
+    <div class="tile"><div class="l">平均 IC</div><div class="v">${f4(s.ic)}</div><div class="d">ICIR ${f4(s.icir)}</div></div>
+    <div class="tile"><div class="l">平均 Rank ICIR</div><div class="v">${f4(s.rank_icir)}</div><div class="d">不年化</div></div>
+    <div class="tile"><div class="l">Rank IC &gt; 0</div><div class="v">${s.pos} / ${s.n}</div><div class="d">平均换手 ${f4(s.turnover)}</div></div></div>`;
+  h+=`<div class="tbl-wrap" style="margin-top:10px"><table class="sortable"><thead><tr><th class="l s">因子</th><th class="l s">表达式 / 来源</th><th class="s">IC</th><th class="s">Rank IC</th><th class="s">ICIR</th><th class="s">Rank ICIR</th><th class="s">换手</th><th class="s">天数</th><th class="l s">状态</th></tr></thead><tbody>`;
+  for(const r of rows){const m=r.status==='complete'?(r.metrics||{}):{n_dates:r.metrics?.n_dates};h+=`<tr><td class="l">${esc(r.name)}</td><td class="l" style="white-space:normal;max-width:520px">${r.expression?(ResearchMath.qlibHTML(r.expression)||'<code>'+esc(r.expression)+'</code>'):'<code>'+esc(r.loader)+'</code>'}</td>`
+    +['ic','rank_ic','icir','rank_icir'].map(k=>`<td class="num ${sign(m[k])}">${f4(m[k])}</td>`).join('')+`<td class="num">${f4(m.turnover)}</td><td class="num">${m.n_dates??'—'}</td>`
+    +`<td class="l">${r.status==='complete'?statusChip('complete','完成'):`<span title="${esc(r.error)}">${statusChip('failed','失败')}</span><div class="sub">${esc(r.error||'无有效结果')}</div>`}</td></tr>`;}
+  return h+'</tbody></table></div></div>';}
+function abRender(j){const r=j.result;if(!r)return;const c=r.label_daily_stock_count||{};
+  const inflated=(r.market==='csi300'&&c.median>330)||(r.market==='csi500'&&c.median>550);
+  let h=`<div class="card"><h2>${esc(j.params?.run || r.run.split('/').pop())} · ${esc(r.market)} · ${esc(r.dates.join(' → '))}</h2>
+    <div class="meta"><div><b>checkpoint</b><span>${esc(r.checkpoint)}</span></div><div><b>SOTA 工作区</b><span><code>${esc(r.sota_workspace.split('/').pop())}</code></span></div>
+    <div><b>数据源</b><span><code>${esc(r.provider)}</code></span></div><div><b>训练股票池</b><span>${esc(r.training_market)}</span></div>
+    <div><b>标签</b><span>${math(ResearchMath.labels[r.label.name])||ResearchMath.qlibHTML(r.label.expression)||esc(r.label.expression)}</span></div><div><b>每日有标签股票数</b><span>${c.min} / ${c.median} / ${c.max}（最小/中位/最大）</span></div>
+    <div><b>成功</b><span>${r.succeeded} / ${r.submitted}</span></div><div><b>原始数据</b><span><a href="snapshot.json" target="_blank">公开指标 JSON</a></span></div></div>
+    <div class="note">${esc(r.protocol)}。<br>“ICIR”为每日 IC 均值/标准差（不年化）；FFO 的 “ir” 字段只是它的别名，不是组合收益的信息比率。全部最终 SOTA 因子均参与，未按基准标签挑选或翻转方向。</div>
+    ${inflated?'<div class="note">该数据源的同名股票池每日数量超过正式指数规模，结果为 provider 股票池诊断，不是官方成分评测。</div>':''}
+    ${(r.unsupported_loaders||[]).length?`<div class="note">未评测的加载器：${esc(r.unsupported_loaders.map(u=>u.loader+'：'+u.reason).join('；'))}</div>`:''}</div>`;
+  h+=`<div class="card formula"><h2>因子指标口径</h2><p>每日按股票截面比较因子值和收益标签。Rank ICIR 对每日 Rank IC 计算均值与标准差的比率。</p>${signalFormulas()}</div>`;
+  h+=abTable(r.results.filter(x=>x.kind==='expression'),'表达式因子','官方 FFO 指标口径');
+  h+=abTable(r.results.filter(x=>x.kind==='python'),'Python 代码因子','同指标与标签；使用冻结代码在所选数据源重新计算，截面计算使用该数据源 all 股票池，再按评测股票池取数。FFO 不接受代码因子，因此不是官方 AlphaBench 结果。');
+  $('ab-out').innerHTML=h;sortable($('ab-out'));}
+async function abCache(rows){if(!rows){try{rows=await api('/api/ab/cache');}catch(e){return;}}
+  if(!rows.length){$('ab-cache').innerHTML='<div class="muted">暂无</div>';return;}
+  $('ab-cache').innerHTML=`<div class="tbl-wrap"><table><thead><tr><th class="l">实验</th><th class="l">数据源</th><th class="l">股票池</th><th class="l">区间</th><th class="l">标签</th><th class="l">checkpoint</th><th>成功</th><th class="l">状态</th></tr></thead><tbody>`
+   +rows.map((r,i)=>`<tr><td class="l"><a href="#" data-i="${i}">${esc(r.run)}</a></td><td class="l">${esc(r.provider)}</td><td class="l">${esc(r.market)}</td><td class="l">${esc(r.start)} → ${esc(r.end)}</td><td class="l">${esc(r.label)}</td><td class="l">${esc(r.checkpoint)}</td><td class="num">${r.succeeded??'—'}/${r.submitted??'—'}</td><td class="l">${statusChip(r.state,STATUS[r.state]||r.state||'')}</td></tr>`).join('')+'</tbody></table></div>';
+  $('ab-cache').querySelectorAll('a[data-i]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const r=rows[+a.dataset.i];
+    if(!OPT.experiments.some(run=>run.name===r.run)||!OPT.providers.some(provider=>provider.id===r.provider))return;
+    ++abRevision;$('run').value=r.run;abPresets();
+    applyCachedAlphaBench(r,abPresetList().find(p=>p.start===r.start&&p.end===r.end)?.id||'');
+    setURL();stopPoll(ABPOLL);abWatch(r.key);window.scrollTo({top:0,behavior:'smooth'});});}
+
+/* ---------------- boot ---------------- */
+(async()=>{
+  OPT=await api('/api/options');const q=new URL(location).searchParams;
+  const withBundles=new Set(OPT.bundles.map(b=>b.run));
+  $('run').innerHTML=OPT.experiments.map(e=>`<option value="${esc(e.name)}">${withBundles.has(e.name)?'● ':''}${esc(e.name)}</option>`).join('');
+  $('run').title='实验名为相对于扫描目录的路径；● 表示已有原生评测结果';
+  const want=q.get('run')||(OPT.bundles[0]&&OPT.bundles[0].run);if(want&&OPT.experiments.some(e=>e.name===want))$('run').value=want;
+  fillBundles(q.get('bundle'));
+  $('run').onchange=()=>{fillBundles();if(TAB==='native')loadNative();else abInit(true);setURL();};
+  $('bundle').onchange=loadNative;
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+  switchTab(['ab'].includes(q.get('tab'))?q.get('tab'):'native');
+})();
+</script>
+</html>

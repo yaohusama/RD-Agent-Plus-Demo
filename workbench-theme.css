@@ -1,0 +1,55 @@
+:root {
+    color-scheme: light;
+    --page: #f3f6fa;
+    --surface: #f8faff;
+    --card: #ffffff;
+    --ink: #152943;
+    --ink-2: #3c526d;
+    --muted: #506784;
+    --grid: #e4ecf5;
+    --axis: #8da4bf;
+    --ring: #d7e3f0;
+    --wash: #eaf3ff;
+    --accent: #20569b;
+    --accent-ink: #ffffff;
+    --accent-hover: #19467e;
+    --hero-start: #e9f4ff;
+    --hero-end: #f6f9fd;
+    --hero-ink: var(--ink);
+    --hero-muted: var(--ink-2);
+    --hero-line: #b7cde4;
+    --hero-track: #d5e5f6;
+    --hero-highlight: #e9b46b;
+    --s1: var(--accent);
+    --s2: #a45b20;
+    --s3: #774a92;
+    --s4: #6484a9;
+    --good: var(--accent);
+    --good-ink: var(--accent);
+    --warn: #995114;
+    --crit: #a53652;
+    --crit-ink: var(--crit);
+    --note-bg: #fff3e4;
+    --note-ink: #734517;
+    --err-bg: #fceff2;
+    --shadow: 0 2px 6px rgba(20,33,67,.05);
+}
+.formula-block { display:block; max-width:100%; overflow-x:auto; padding:4px 0; white-space:normal; }
+.formula-inline { display:inline; white-space:normal; }
+.formula-block math, .formula-inline math { color:var(--ink); }
+.formula-block math[display="block"] { margin:0; text-align:left; }
+.formula-definitions { display:grid; gap:5px 16px; }
+.formula-definitions div { display:grid; grid-template-columns:minmax(125px,200px) minmax(0,1fr); align-items:center; gap:6px; border-bottom:1px solid var(--grid); }
+.formula-definitions dt { color:var(--muted); }
+.formula-definitions dd { margin:0; min-width:0; }
+.overview-link {
+    display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+    padding:6px 14px; border:1px solid #769ac2; border-radius:9px;
+    background:var(--wash); color:var(--accent); font-weight:600; text-decoration:none;
+    box-shadow:0 1px 2px rgb(21 41 67 / 12%);
+}
+.overview-link:hover { background:#dfedff; border-color:var(--accent); text-decoration:none; }
+.overview-link:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media (max-width:560px) {
+    .formula-definitions div { grid-template-columns:1fr; gap:0; }
+}

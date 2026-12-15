@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>逐轮研究日志 · R&amp;D Agent Plus</title>
+<link rel="stylesheet" href="workbench-theme.css">
+<script src="formulas/katex.min.js"></script>
+<script src="formulas/formula.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.shell{width:min(1190px,calc(100% - 48px));margin-inline:auto}
+.top{border-bottom:1px solid var(--ring);background:var(--card)}
+.top .shell{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.top-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-shrink:0}
+.brand{font-weight:750;display:flex;align-items:center;gap:9px;color:var(--ink)}
+.brand-mark{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:var(--accent);color:white}
+main{padding-block:26px 40px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:17px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;letter-spacing:-.05em}
+h2{font-size:23px;line-height:1.2}
+h3{font-size:16px;line-height:1.35}
+.intro p,.muted{color:var(--muted)}
+.intro p{margin-top:5px;overflow-wrap:anywhere}
+.tools,.navigation,.tabs,.file-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.button,select,input{border:1px solid var(--ring);border-radius:8px;padding:6px 10px;background:var(--card)}
+button.button:hover,.button[aria-pressed=true]{background:var(--wash);border-color:var(--axis)}
+button:disabled{opacity:.55;cursor:default}
+.workspace{display:grid;grid-template-columns:235px minmax(0,1fr);gap:14px;align-items:start}
+.panel,.sidebar{background:var(--card);border:1px solid var(--ring);border-radius:14px}
+.sidebar{padding:10px;position:sticky;top:10px}
+.filters{display:grid;gap:7px}
+.filters input,.filters select{width:100%;min-width:0}
+.round-list{display:grid;gap:3px;max-height:min(67vh,630px);overflow:auto;margin-top:8px}
+.round-list button{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px;border:1px solid transparent;border-radius:8px;background:transparent;text-align:left;width:100%}
+.round-list button:hover,.round-list button[aria-current=true]{background:var(--wash);border-color:var(--ring)}
+.round-list small{color:var(--muted);white-space:nowrap}
+.detail-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 18px;background:var(--surface);border-radius:14px 14px 0 0;border-bottom:1px solid var(--ring)}
+.detail-head small{color:var(--accent);font-weight:650}
+.detail-head h2{margin-bottom:3px}
+.tabs{padding:9px 16px;border-bottom:1px solid var(--ring)}
+.tabs button{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:7px 8px}
+.tabs button[aria-pressed=true]{color:var(--accent);font-weight:700;border-bottom-color:var(--accent)}
+#body,#aux{padding:17px 18px}
+#aux{margin-bottom:14px}
+#body section + section,#aux section + section{margin-top:18px}
+#body section>h3,#aux section>h3{margin-bottom:7px}
+.muted{font-size:13px}
+.notice{color:var(--muted);padding:8px 10px;border-radius:8px;background:var(--wash);margin-bottom:10px}
+.warning{background:var(--note-bg);color:var(--note-ink)}
+.facts{margin:5px 0;display:grid;gap:0}
+.facts div{display:grid;grid-template-columns:minmax(74px,135px) minmax(0,1fr);gap:10px;padding-block:6px;border-bottom:1px solid var(--grid)}
+dt{color:var(--muted);overflow-wrap:anywhere}
+dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:6px;border:1px solid var(--ring);border-radius:8px;padding:7px 10px;background:var(--surface)}
+details[open]{background:var(--card)}
+summary{cursor:pointer;color:var(--accent);font-weight:650;overflow-wrap:anywhere}
+details .facts{margin-bottom:3px}
+pre{max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--page);border:1px solid var(--ring);padding:9px;border-radius:8px;font:12px/1.55 ui-monospace,monospace}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid);min-width:65px}
+th{color:var(--muted);background:var(--surface)}
+.chart{width:100%;height:auto;display:block;margin-block:7px}
+.chart text{font:13px system-ui,sans-serif;fill:var(--muted)}
+.legend{display:flex;gap:5px 16px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.legend i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:5px;background:var(--series)}
+.pool-control{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pool-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,24%);gap:clamp(16px,2.4vw,28px);margin-top:10px}
+.pool-plot{min-width:0;border:1px solid var(--ring);border-radius:9px;padding:4px 8px;background:var(--surface)}
+.pool-stats{margin:0;padding:5px 13px;border:1px solid var(--ring);border-radius:9px;background:var(--wash);font-size:12px;font-variant-numeric:tabular-nums}
+.pool-stats div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 6px;padding:6px 0}
+.pool-stats div+div{border-top:1px solid var(--ring)}
+.pool-stats dt{color:var(--muted)}
+.pool-stats dd{margin:0;color:var(--ink);font-weight:650;white-space:nowrap}
+.pool-stats small{grid-column:1/-1;color:var(--muted);font-size:11px}
+.pool-stats div:first-child dd{color:var(--accent);font-size:16px}
+.pool-plot svg{display:block;width:100%;height:auto}
+.pool-plot text{fill:var(--muted);font:11px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.pool-plot .legend{column-gap:13px;font-size:12px;padding:0 6px 6px}
+.pool-plot .legend .dot{width:7px;height:7px;border-radius:50%}
+.pool-plot .legend .dashed{background:none;border-top:2px dashed var(--series)}
+.scenario-copy summary{font-size:16px}
+.scenario-copy summary + p{margin-top:7px}
+.scenario-copy h3{margin:12px 0 3px}
+.scenario-copy ol{margin:8px 0;padding-left:22px}
+.scenario-copy li + li{margin-top:4px}
+@media(max-width:720px){
+ .shell{width:calc(100% - 24px)}
+ .top-actions{gap:5px}
+ .top-actions :is(.button,.overview-link){font-size:12px;padding:5px 8px}
+ .workspace{grid-template-columns:1fr}
+ .sidebar{position:static}
+ .filters{grid-template-columns:1fr 1fr}
+ .round-list{max-height:128px}
+ .tabs,#body,#aux,.detail-head{padding-inline:10px}
+ .facts div{grid-template-columns:85px minmax(0,1fr)}
+}
+@media(max-width:620px){
+ .pool-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .pool-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 12px}
+ .pool-stats div+div{border-top:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+    <div class="shell">
+        <a id="back" class="brand"><span class="brand-mark" aria-hidden="true">⌁</span>R&amp;D Agent Plus</a>
+        <div class="top-actions">
+            <button type="button" id="language-switch" class="button" aria-label="切换到英文">English</button>
+            <a class="overview-link" id="back-overview"><span aria-hidden="true">←</span> 返回实验概览</a>
+        </div>
+    </div>
+</header>
+<aside aria-label="公开只读演示 · 已保存的实验与评测结果" style="margin:12px auto;padding:10px 18px;max-width:1160px;background:var(--wash);border-radius:8px;color:var(--ink)"><strong>公开只读演示 · 已保存的实验与评测结果</strong><br>可切换轮次和评测结果。此演示展示公开指标，不运行新实验。</aside>
+<main class="shell">
+    <div class="intro">
+        <div><h1>逐轮研究日志</h1><p id="run-name"></p></div>
+        <div class="tools" id="tools" hidden>
+            <button type="button" class="button" data-aux="scenario" hidden aria-controls="aux">研究配置</button>
+            <button type="button" class="button" data-aux="efficiency" aria-controls="aux">挖掘效率</button>
+            <button type="button" class="button" data-aux="pool" aria-controls="aux">因子池历史</button>
+            <button type="button" class="button" id="audit-tool" data-aux="audit" aria-controls="aux" hidden>审计记录</button>
+            <button type="button" class="button" data-aux="csv">下载逐轮指标</button>
+            <button type="button" class="button" id="refresh" hidden>刷新</button>
+        </div>
+    </div>
+    <div id="status" role="status" class="notice">正在读取轮次目录…</div>
+    <section id="aux" class="panel" aria-label="实验资料" hidden></section>
+    <div class="workspace" id="workspace" hidden>
+        <aside class="sidebar" aria-label="查找轮次">
+            <div class="filters">
+                <input id="find" type="search" inputmode="numeric" placeholder="查找轮次" aria-label="查找轮次">
+                <select id="filter" aria-label="按研究结果筛选">
+                    <option value="all">全部轮次</option><option value="accepted">已入选</option>
+                    <option value="pending">未完成</option>
+                </select>
+            </div>
+            <div class="round-list" id="round-list"></div>
+        </aside>
+        <article class="panel" aria-labelledby="round-title">
+            <div class="detail-head">
+                <div><h2 id="round-title"></h2><small id="round-status"></small></div>
+                <div class="navigation">
+                    <button class="button" type="button" id="prev">上一轮</button>
+                    <button class="button" type="button" id="next">下一轮</button>
+                </div>
+            </div>
+            <nav class="tabs" aria-label="轮次信息" id="tabs">
+                <button type="button" data-tab="research" hidden aria-pressed="true">研究与决策</button>
+                <button type="button" data-tab="code" hidden aria-pressed="false">实现与执行</button>
+                <button type="button" data-tab="metrics" aria-pressed="true">指标与图表</button>
+                <button type="button" data-tab="pool" aria-pressed="false">因子与模型池</button>
+            </nav>
+            <div id="body"></div>
+        </article>
+    </div>
+</main>
+<style>[hidden]{display:none!important}</style>
+<script src="demo.js"></script>
+<script>
+function interfaceURL(value) {
+    const url = new URL(value,location.href);
+    if (document.documentElement.lang === 'en') url.searchParams.set('lang','en');
+    return url;
+}
+const languageButton = document.getElementById('language-switch');
+if (document.documentElement.lang === 'en') {
+    languageButton.textContent = '中文';
+    languageButton.setAttribute('aria-label','Switch to Chinese');
+}
+languageButton.onclick = () => {
+    const url = new URL(location.href);
+    if (document.documentElement.lang === 'en') url.searchParams.delete('lang');
+    else url.searchParams.set('lang','en');
+    if (url.pathname.endsWith('/')) url.pathname += 'index.html';
+        url.pathname = url.pathname.endsWith('-en.html')
+            ? url.pathname.replace('-en.html', '.html')
+            : url.pathname.replace('.html', '-en.html');
+        url.searchParams.delete('lang');
+        location.href = url.href;
+};
+'use strict';
+const byId = id => document.getElementById(id);
+const roundLabel = round => document.documentElement.lang === 'en' ? 'Round ' + round : '第 ' + round + ' 轮';
+const key = '8e7db1627568b103c0ff';
+const base = '/api/runs/' + encodeURIComponent(key) + '/trace';
+const labels = {
+    hypothesis:'研究假设', reason:'依据', concise_reason:'依据摘要', concise_observation:'观察摘要',
+    concise_justification:'判断摘要', concise_knowledge:'知识摘要', observations:'研究观察',
+    hypothesis_evaluation:'假设评价', decision:'决策', new_hypothesis:'后续假设',
+    promotion_status:'方案状态', exception:'异常', code_change_summary:'代码调整', acceptable:'可接受',
+    original_decision:'原始决策', objective_priority:'候选目标', incumbent_objective_priority:'原方案目标',
+    objective_score_delta:'目标变化', eda_improvement:'探索性分析',
+    factor_name:'因子', model_type:'模型类型', name:'任务', description:'说明', factor_formulation:'因子公式',
+    formulation:'公式', variables:'变量', factor_resources:'研究资源', factor_implementation:'实现思路',
+    training_hyperparameters:'训练参数', user_instructions:'任务约束', version:'版本',
+    final_decision:'验证结果', final_feedback:'验证摘要', execution_feedback:'运行反馈',
+    code_feedback:'代码反馈', shape_feedback:'模型形状反馈', value_feedback:'数值反馈',
+    source_data:'数据场景', experiment_setting:'实验配置', rich_style_description:'研究场景',
+    phase:'阶段', start_time:'开始', end_time:'结束', calls:'调用次数', prompt_tokens:'输入 Token',
+    completion_tokens:'输出 Token', cost:'记录的费用', unreadable:'未读记录',
+    mean_check_seconds:'平均轮次耗时（秒）', median_check_seconds:'中位轮次耗时（秒）',
+    total_seconds:'累计记录耗时（秒）', evaluated_per_hour:'每小时评估轮次', accepted_per_hour:'每小时入选轮次',
+    success_rate:'入选率', evaluated:'完成评估', accepted:'入选次数', intercepted:'未评估轮次',
+    executed_failures:'已评估但未入选', failure_interception_rate:'未评估占未入选比例',
+    metric_basis:'指标口径', factor_pool_size:'因子数', evaluation_status:'评估状态',
+    operation:'变更类型', failure_reason:'问题说明', model_changed:'模型发生变更', sota_model:'当前模型',
+    pool_basis:'因子池来源', source:'记录来源', ir:'超额信息比率', arr:'年化超额收益',
+    mdd:'超额最大回撤', calmar:'卡玛比率', turnover:'换手率',
+    ic:'IC', icir:'ICIR', rank_ic:'Rank IC', rank_icir:'Rank ICIR'
+};
+const knownValues = {
+    factor:'因子研究', model:'模型研究', evaluated:'已评估', guard_rejected:'被执行检查拦截',
+    execution_timeout:'执行超时', missing_market_data:'行情缺失', duplicate_factor:'重复因子',
+    not_evaluated:'未评估', complete:'已完成', qlib_excess_return_with_cost:'Qlib 扣费后超额',
+    evaluated_features:'评估特征记录与基线因子', declared_inputs:'实验声明的输入', unavailable:'未记录'
+};
+let index, selected, detail, currentTab = 'metrics', request;
+let auxRequest, usageSnapshot, poolResize;
+const loaded = new Map();
+const back = demoLink('index.html').href;
+byId('back').href = byId('back-overview').href = back;
+
+async function get(path = '', signal) {
+    const response = await demoFetch(base + path, {signal});
+    if (!response.ok) throw new Error('暂时无法读取本次记录。');
+    return response.json();
+}
+function element(tag, value = '', className = '') {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== '') node.textContent = value;
+    return node;
+}
+function valueOf(key, value) {
+    if (value == null || value === '') return '—';
+    if (key === 'decision' && typeof value === 'boolean') return value ? '入选' : '未入选';
+    if (typeof value === 'boolean') return value ? '是' : '否';
+    if (typeof value === 'number') {
+        if (['arr','mdd','turnover','success_rate','failure_interception_rate'].includes(key)) {
+            return (100 * value).toFixed(2) + '%';
+        }
+        return Number.isInteger(value) ? String(value) : Number(value.toPrecision(6)).toString();
+    }
+    return typeof value === 'object' ? JSON.stringify(value, null, 2) : knownValues[value] || value;
+}
+function facts(values) {
+    const node = element('dl', '', 'facts');
+    for (const [k,v] of Object.entries(values || {})) {
+        if (v == null || v === '' || (typeof v === 'object' && !Object.keys(v).length)) continue;
+        const line = element('div');
+        const definition=element('dd');
+        if (typeof v==='string') ResearchMath.text(definition,valueOf(k,v),k==='formulation'||k==='factor_formulation');
+        else if (k==='variables' && typeof v==='object' && !Array.isArray(v)) {
+            const list=element('dl','','facts');
+            for (const [symbol, description] of Object.entries(v)) {
+                const row=element('div'), term=element('dt'), meaning=element('dd');
+                ResearchMath.text(term,symbol,true);
+                ResearchMath.text(meaning,valueOf('',description));
+                row.append(term,meaning); list.append(row);
+            }
+            definition.append(list);
+        } else definition.textContent=valueOf(k,v);
+        line.append(element('dt', labels[k] || k),definition);
+        node.append(line);
+    }
+    return node;
+}
+function section(root, title) {
+    const node = element('section');
+    node.append(element('h3', title)); root.append(node);
+    return node;
+}
+function disclosure(parent, title, render) {
+    const panel = element('details');
+    panel.append(element('summary', title));
+    panel.addEventListener('toggle', () => { if (panel.open && panel.childNodes.length === 1) render(panel); });
+    parent.append(panel);
+}
+function download(name, lines) {
+    const escape = value => {
+        const text = typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? "'" + value : String(value ?? '');
+        return '"' + text.replaceAll('"', '""') + '"';
+    };
+    const csv = lines.map(line => line.map(escape).join(',')).join('\r\n');
+    const blob = URL.createObjectURL(new Blob(['\ufeff', csv], {type:'text/csv;charset=utf-8'}));
+    const a = element('a');
+    a.href = blob; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(blob), 1000);
+}
+function action(text, handler) {
+    const button = element('button', text, 'button'); button.type = 'button'; button.onclick = handler;
+    return button;
+}
+function status(row) {
+    if (!row.recorded) return '未记录完成';
+    if (row.accepted) return '已入选';
+    return row.evaluated ? '已评估，未入选' : '未完成候选评估';
+}
+function choose(number) {
+    const hash = '#round-' + number;
+    if (location.hash === hash) openRound(number);
+    else location.hash = hash;
+}
+function renderList(scroll = false) {
+    const search = byId('find').value.trim().replace(/^(?:第|round)\s*|\s*(?:轮|rounds?)$/gi, '');
+    const filter = byId('filter').value;
+    const items = index.rounds.filter(row => (!search || String(row.round).includes(search)) &&
+        (filter === 'all' || (filter === 'accepted' ? row.accepted : !row.recorded || !row.evaluated)));
+    const root = byId('round-list');
+    root.replaceChildren(...items.map(row => {
+        const button = action(roundLabel(row.round), () => choose(row.round));
+        button.dataset.round = row.round;
+        button.setAttribute('aria-current', String(row.round === selected?.round));
+        button.append(element('small', row.accepted ? '入选' : row.evaluated ? (knownValues[row.action] || '已评估') : '未评估'));
+        return button;
+    }));
+    if (!items.length) root.append(element('p', '没有匹配的轮次。', 'muted'));
+    if (scroll) {
+        const active = root.querySelector('[aria-current=true]');
+        if (active) root.scrollTop = Math.max(0, active.offsetTop - root.offsetTop - root.clientHeight / 2);
+    }
+}
+function capturePortfolio(data) {
+    const source = data.chart;
+    const chart = {dates:[], series:[[],[],[],[],[],[],[],[]]};
+    const getValue = (row, field) => row[source.columns.indexOf(field) + 1];
+    let net = 0, gross = 0, benchmark = 0, peak = 0, excessPeak = 0;
+    for (const row of source.rows) {
+        const ret = getValue(row, 'return'), cost = getValue(row, 'cost');
+        const bench = getValue(row, 'bench'), turnover = getValue(row, 'turnover');
+        gross += Number(ret) || 0; net += (Number(ret) || 0) - (Number(cost) || 0);
+        benchmark += Number(bench) || 0;
+        const excess = net - benchmark;
+        peak = Math.max(peak, net); excessPeak = Math.max(excessPeak, excess);
+        chart.dates.push(row[0]);
+        [net, benchmark, gross, excess, gross-benchmark, net-peak, excess-excessPeak, turnover]
+            .forEach((value,i) => chart.series[i].push(value));
+    }
+    return chart;
+}
+function plot(root, data, series, format = level => (level*100).toFixed(1)+'%') {
+    root.replaceChildren();
+    const ns = 'http://www.w3.org/2000/svg', width = 720, height = 236;
+    const graph = document.createElementNS(ns,'svg');
+    graph.setAttribute('viewBox', '0 0 720 236'); graph.setAttribute('class','chart');
+    graph.setAttribute('role','img'); graph.setAttribute('aria-label','当轮候选回测曲线');
+    const svg = (tag, attrs, value) => {
+        const node = document.createElementNS(ns,tag);
+        for (const [key,val] of Object.entries(attrs)) node.setAttribute(key,val);
+        if (value != null) node.textContent = value;
+        graph.append(node);
+    };
+    const plotted = series.flatMap(([idx]) => data.series[idx]).filter(Number.isFinite);
+    if (!plotted.length) { root.append(element('p','该指标暂无数值。','muted')); return; }
+    const low = plotted.reduce((minimum,value) => Math.min(minimum,value),0);
+    const high = plotted.reduce((maximum,value) => Math.max(maximum,value),.001);
+    const x = i => 64 + (width - 99) * i / Math.max(1,data.dates.length - 1);
+    const y = v => 12 + (height - 44) * (high - v) / (high - low);
+    for (let i=0;i<5;i++) {
+        const level = low + (high-low) * i / 4;
+        svg('line',{x1:64,x2:width-28,y1:y(level),y2:y(level),stroke:'var(--grid)'});
+        svg('text',{x:55,y:y(level)+5,'text-anchor':'end'},format(level));
+    }
+    svg('text',{x:64,y:height-7},data.dates[0]);
+    svg('text',{x:width-28,y:height-7,'text-anchor':'end'},data.dates.at(-1));
+    const legend = element('div','','legend');
+    for (const [idx,label,color] of series) {
+        let path = '', next = 'M';
+        data.series[idx].forEach((v,i) => {
+            if (Number.isFinite(v)) { path += next+x(i).toFixed(1)+','+y(v).toFixed(1); next='L'; }
+            else next='M';
+        });
+        svg('path',{d:path,stroke:'var('+color+')','stroke-width':2,fill:'none'});
+        const item = element('span',label);
+        const marker = element('i');
+        marker.style.setProperty('--series','var('+color+')'); item.prepend(marker); legend.append(item);
+    }
+    root.append(graph, legend);
+}
+function renderChart(root) {
+    const source = detail.chart;
+    if (!source?.rows?.length) return;
+    const node = section(root, '当轮候选回测');
+    node.append(element('p', '收益曲线按日收益加总。可查看收益、超额、回撤和日换手率。', 'muted'));
+    const controls = element('div','','file-actions');
+    const select = element('select'); select.setAttribute('aria-label','选择回测曲线');
+    const chart = {'收益':[[0,'组合收益（扣费）','--s1'],[1,'基准收益','--s2'],[2,'组合收益（未扣费）','--s4']],
+        '超额':[[3,'超额收益（扣费）','--s1'],[4,'超额收益（未扣费）','--s3']],
+        '回撤':[[5,'组合回撤（扣费）','--s1'],[6,'超额回撤（扣费）','--s3']],
+        '换手率':[[7,'日换手率','--s1']]};
+    for (const name of Object.keys(chart)) select.add(new Option(name,name));
+    controls.append(select, action('下载逐日回测 CSV', () =>
+        download('round-'+selected.round+'-backtest.csv', [['date', ...source.columns], ...source.rows])));
+    const result = element('div');
+    node.append(controls,result);
+    const data = capturePortfolio(detail);
+    select.onchange = () => plot(result,data,chart[select.value]);
+    select.onchange();
+}
+function metricTable(parent, groups) {
+    const columns = [...new Set(Object.values(groups).flatMap(group => Object.keys(group || {})))];
+    if (!columns.length) return;
+    const wrap = element('div','','table-wrap'), table = element('table');
+    const head = table.createTHead().insertRow();
+    for (const label of ['指标',...Object.keys(groups)]) head.append(element('th',label));
+    const tbody = table.createTBody();
+    for (const metric of columns) {
+        const row = tbody.insertRow();
+        row.insertCell().textContent = labels[metric] || metric;
+        for (const group of Object.values(groups)) row.insertCell().textContent = valueOf(metric,group?.[metric]);
+    }
+    wrap.append(table); parent.append(wrap);
+}
+function renderResearch(root) {
+    if (detail.hypotheses?.length) {
+        const node = section(root,'研究假设');
+        for (const item of detail.hypotheses) {
+            for (const k of ['hypothesis','reason']) if (item[k]) node.append(facts({[k]:item[k]}));
+            const extra = Object.fromEntries(Object.entries(item).filter(([k,v]) => k.startsWith('concise_') && v &&
+                v !== item.hypothesis && v !== item.reason));
+            if (Object.keys(extra).length) disclosure(node,'结构化摘要', box => box.append(facts(extra)));
+        }
+    }
+    if (detail.feedback?.length) {
+        const node = section(root,'评估结论');
+        for (const feedback of detail.feedback) node.append(facts(feedback));
+    }
+    if (detail.tasks?.length) {
+        const node = section(root, '本轮候选因子与模型 · ' + detail.tasks.length);
+        node.append(element('p','这些是本轮根据研究假设提出、交给代码生成和回测检验的方案。是否入选以本轮评估结论为准。','muted'));
+        for (const item of detail.tasks) disclosure(node,item.factor_name || item.name || '任务',box => box.append(facts(item)));
+    }
+}
+function renderCode(root) {
+    const steps = detail.steps?.length ? detail.steps :
+        detail.coder_files?.length ? [{step:1,code:detail.coder_files,feedback:[]}] : [];
+    if (steps.length) {
+        const node = section(root,'实现版本与验证');
+        for (const step of steps) {
+            const count = Math.max(step.code.length, step.feedback.length);
+            const ok = step.feedback.filter(item => item?.final_decision === true).length;
+            disclosure(node,'版本 '+step.step+' · '+count+' 项任务 · '+ok+' 项通过验证', box => {
+                for (let i=0;i<count;i++) {
+                    const work = step.code[i], feedback = step.feedback[i];
+                    const title = work?.task?.factor_name || work?.task?.name || '任务 '+(i+1);
+                    disclosure(box,title+(feedback?.final_decision === true ? ' · 通过' : feedback?.final_decision === false ? ' · 未通过' : ''), task => {
+                        if (work?.workspace) task.append(element('p','工作区 '+work.workspace,'muted'));
+                        if (work?.change_summary) task.append(element('p',valueOf('code_change_summary',work.change_summary)));
+                        if (feedback) task.append(facts(feedback));
+                        for (const [file,code] of Object.entries(work?.files || {}))
+                            disclosure(task,file, body => body.append(element('pre',code)));
+                    });
+                }
+            });
+        }
+    }
+    if (detail.logs?.length) {
+        const node = section(root,'执行日志');
+        if (detail.workspace) node.append(element('p','评估工作区 '+detail.workspace,'muted'));
+        const visibleRound = selected.round;
+        for (const log of detail.logs) disclosure(node,log.phase+' · '+log.time.replace('_',' '), box => {
+            box.append(element('pre',log.preview));
+            const link = element('a','下载完整执行日志');
+            link.href = base+'/log/'+visibleRound+'/'+log.id; box.append(link);
+        });
+    }
+    if (detail.timing?.length || Object.keys(detail.usage || {}).length) {
+        const node = section(root,'运行时间与模型用量');
+        if (detail.usage?.calls) node.append(facts(detail.usage));
+        if (detail.timing?.length) disclosure(node,'阶段时间记录',box => {
+            for (const timing of detail.timing) box.append(facts(timing));
+        });
+    }
+}
+function displayMetrics(values, basis) {
+    const {excess_arr, excess_mdd, sharpe, ...metrics} = values || {};
+    if (excess_arr != null) metrics.arr = excess_arr;
+    if (excess_mdd != null) metrics.mdd = excess_mdd;
+    // Historical records also used "sharpe" as an alias for information ratio.
+    const arr = excess_arr ?? (basis === 'qlib_excess_return_with_cost' ? metrics.arr : null);
+    const mdd = excess_mdd ?? (basis === 'qlib_excess_return_with_cost' ? metrics.mdd : null);
+    if (Number.isFinite(arr) && Number.isFinite(mdd) && mdd < 0) metrics.calmar = arr / Math.abs(mdd);
+    return metrics;
+}
+
+function renderMetrics(root) {
+    const pool = detail.pool;
+    const groups = {
+        '本轮候选':displayMetrics(pool?.candidate_metrics || selected.candidate, pool?.metric_basis),
+        '保留方案':displayMetrics(pool?.sota_metrics || selected.selected, pool?.metric_basis),
+    };
+    if (Object.keys(pool?.baseline_metrics || {}).length) groups['对照基线'] = displayMetrics(pool.baseline_metrics, pool.metric_basis);
+    if (Object.values(groups).some(group => Object.keys(group).length)) {
+        const node = section(root,'候选、保留方案与基线');
+        metricTable(node,groups);
+        if (Object.values(groups).some(group => group.calmar != null)) {
+            const note = element('p','','muted');
+            note.append(element('span','卡玛比率按本实验的扣费后超额口径计算。'));
+            ResearchMath.text(note, String.raw`$\mathrm{Calmar}=\frac{\text{年化超额收益}}{|\text{超额最大回撤}|}$`);
+            node.append(note);
+        }
+    }
+    if (Object.keys(detail.metrics || {}).length) {
+        const node = section(root,'运行器完整指标');
+        const group = {'候选':detail.metrics};
+        (detail.references || []).forEach((metrics,i) => { group['参照 '+(i+1)] = metrics; });
+        const rows = [...new Set(Object.values(group).flatMap(Object.keys))];
+        node.append(action('下载完整指标 CSV',() => download('round-'+selected.round+'-metrics.csv',
+            [['metric',...Object.keys(group)],...rows.map(metric => [metric,...Object.values(group).map(values => values[metric])])])));
+        disclosure(node,'展开完整指标', box => metricTable(box,group));
+    }
+    renderChart(root);
+}
+function renderPool(root) {
+    const pool = detail.pool;
+    if (!pool) return;
+    const node = section(root,'因子与模型池');
+    node.append(facts(Object.fromEntries(['factor_pool_size','sota_model','model_changed','operation','evaluation_status','failure_reason',
+        'pool_basis','metric_basis','source'].map(key => [key,pool[key]]))));
+    if (pool.pool_basis === 'evaluated_features') {
+        node.append(element('p','因子池名单来自评估特征记录（如合并特征表的列名），并保留基线因子。该字段只说明名单的来源。','muted'));
+    }
+    for (const [key,label] of [['added_factor_names','新增'],['modified_factor_names','修改'],['removed_factor_names','移除'],
+        ['factor_names','完整因子名单']]) {
+        if (pool[key]?.length) disclosure(node,label+' · '+pool[key].length,box => {
+            for (const name of pool[key]) {
+                const entry = pool.factor_formulations?.[name];
+                const formulation=typeof entry==='string'?entry:entry?.formulation;
+                if (formulation) disclosure(box,name,panel => {
+                    ResearchMath.text(panel,formulation,true);
+                    if (entry?.code_sha256) panel.append(element('p','代码 SHA-256 '+entry.code_sha256,'muted'));
+                });
+                else box.append(element('p',name));
+            }
+        });
+    }
+}
+
+function drawPoolHistory(root, rows, series, countMode, percentage=false) {
+    root.replaceChildren();
+    const available=series.filter(item=>item.values.some(Number.isFinite));
+    const values=available.flatMap(item=>item.values).filter(Number.isFinite);
+    if (!values.length) { root.append(element('p','该指标暂无数值。','muted')); return; }
+
+    const width=Math.max(230, Math.round(root.clientWidth || 690)-16);
+    const height=countMode?132:150;
+    const top=12, bottom=height-25, left=39, right=width-24;
+    const first=rows[0].loop_id+1, last=rows.at(-1).loop_id+1;
+    const min=values.reduce((a,b)=>Math.min(a,b)), max=values.reduce((a,b)=>Math.max(a,b));
+    const pad=max===min?(countMode?1:0.2):(max-min)*.09;
+    const low=countMode?Math.max(0,min-pad):min-pad, high=max+pad;
+    const x=round=>first===last?(left+right)/2:left+(round-first)*(right-left)/(last-first);
+    const y=value=>bottom-(value-low)*(bottom-top)/(high-low);
+    const distance=(high-low)/3;
+    const magnitude=10**Math.floor(Math.log10(distance));
+    const step=Math.max(countMode?1:0,[1,2,2.5,5,10].find(n=>n*magnitude>=distance)*magnitude);
+    const digits=countMode?0:Math.min(3,Math.max(1,Math.ceil(-Math.log10(step))));
+    const format=value=>percentage?(value*100).toFixed(Math.max(0,digits-2))+'%':value.toFixed(digits);
+    const ns='http://www.w3.org/2000/svg';
+    const graph=document.createElementNS(ns,'svg');
+    graph.setAttribute('viewBox',[0,0,width,height].join(' '));
+    graph.setAttribute('role','img');
+    graph.setAttribute('aria-label',countMode?'逐轮因子池大小阶梯图':'候选、保留方案与基线的逐轮指标');
+    function svg(tag, attrs, value) {
+        const node=document.createElementNS(ns,tag);
+        for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+        if (value != null) node.textContent=value;
+        graph.append(node);
+        return node;
+    }
+    for (let tick=Math.ceil(low/step); tick*step<=high+step/1000; tick++) {
+        const value=tick*step, yy=y(value);
+        svg('line',{x1:left,x2:right,y1:yy,y2:yy,stroke:'var(--grid)'});
+        svg('text',{x:left-7,y:yy+4,'text-anchor':'end'},format(value));
+    }
+    svg('line',{x1:left,x2:right,y1:bottom,y2:bottom,stroke:'var(--ring)'});
+    const marks=new Set([first]);
+    if (width>=430 && last-first>3) marks.add(Math.round((first+last)/2));
+    marks.add(last);
+    for (const round of marks) {
+        svg('text',{x:x(round),y:height-7,'text-anchor':'middle'},roundLabel(round));
+    }
+    for (const {values, mode, color, label} of available) {
+        let path='', continuous=false;
+        const stroke='var('+color+')';
+        values.forEach((value,i)=>{
+            if (!Number.isFinite(value)) { continuous=false; return; }
+            const round=rows[i].loop_id+1, px=x(round), py=y(value);
+            if (mode==='dot' || !continuous && !Number.isFinite(values[i+1])) {
+                const dot=svg('circle',{cx:px,cy:py,r:mode==='dot'?2:2.6,fill:stroke,opacity:mode==='dot'?.55:1});
+                const title=document.createElementNS(ns,'title');
+                title.textContent=roundLabel(round)+' · '+label+' '+format(value);
+                dot.append(title);
+            }
+            if (mode!=='dot') {
+                path+=continuous?'H'+px+'V'+py:'M'+px+','+py;
+                continuous=true;
+            }
+        });
+        if (path) {
+            const attrs={d:path,stroke,'stroke-width':mode==='dashed'?1.3:2,fill:'none','stroke-linejoin':'round'};
+            if (mode==='dashed') attrs['stroke-dasharray']='4 4';
+            svg('path',attrs);
+        }
+    }
+    root.append(graph);
+    if (!countMode) {
+        const legend=element('div','','legend');
+        for (const {mode,color,label} of available) {
+            const item=element('span',label);
+            const marker=element('i','',mode);
+            marker.style.setProperty('--series','var('+color+')');
+            item.prepend(marker); legend.append(item);
+        }
+        root.append(legend);
+    }
+}
+function renderPoolHistory(root, rows) {
+    const node=section(root,'因子池历史');
+    if (!rows.length) { node.append(element('p','该实验尚无因子池历史。','muted')); return; }
+    const plotRoot=element('div','','pool-plot');
+    const controls=element('div','','pool-control');
+    const layout=element('div','','pool-grid');
+    const stats=element('dl','','pool-stats');
+    const select=element('select');
+    select.setAttribute('aria-label','选择因子池历史指标');
+    select.add(new Option('因子池大小','size'));
+    select.add(new Option('超额信息比率','ir'));
+    for (const key of ['arr','mdd','ic','rank_ic','icir','rank_icir','calmar','turnover']) {
+        select.add(new Option(labels[key],key));
+    }
+
+    const base=rows.findLast(row=>row.metric_basis)?.metric_basis;
+    const groups=[
+        {mode:'dot',color:'--s4',label:'候选回测',key:'candidate_metrics'},
+        {mode:'dashed',color:'--axis',label:'对照基线',key:'baseline_metrics'},
+        {mode:'step',color:'--s1',label:'保留方案',key:'sota_metrics'},
+    ];
+    const size={mode:'step',color:'--s1',label:'池内因子数',values:rows.map(row=>row.factor_pool_size)};
+    controls.append(select,action('下载因子池历史 CSV', () => {
+        const allMetrics=['ir','arr','mdd','ic','rank_ic','icir','rank_icir','calmar','turnover'];
+        const metricsFor=(row,group)=>displayMetrics(row[group.key],row.metric_basis);
+        download('factor-pool-history.csv',[['round','action','operation','evaluation_status','factor_pool_size',
+            'added','modified','removed','factor_names',...groups.flatMap(group=>allMetrics.map(metric=>group.key+'_'+metric))],
+            ...rows.map(row=>[row.loop_id+1,row.action,row.operation,row.evaluation_status,row.factor_pool_size,
+                ...['added_factor_names','modified_factor_names','removed_factor_names','factor_names'].map(k=>(row[k]||[]).join(' | ')),
+                ...groups.flatMap(group=>{const values=metricsFor(row,group);return allMetrics.map(key=>values[key]);})])]);
+    }));
+    layout.append(plotRoot,stats);
+    node.append(controls,layout);
+
+    function stat(label,value,note='') {
+        const row=element('div');
+        row.append(element('dt',label),element('dd',value));
+        if (note) row.append(element('small',note));
+        stats.append(row);
+    }
+
+    function update() {
+        const countMode=select.value==='size';
+        const percentage=['arr','mdd','turnover'].includes(select.value);
+        const series=countMode?[size]:groups.map(group=>({...group,values:rows.map(row=>
+            row.metric_basis===base?displayMetrics(row[group.key],row.metric_basis)[select.value]:null)}));
+        const values=series.at(-1).values;
+        const i=values.findLastIndex(Number.isFinite);
+        stats.replaceChildren();
+        const at=i<0?'':roundLabel(rows[i].loop_id+1);
+        if (countMode) {
+            const known=values.filter(Number.isFinite);
+            stat('最新因子数',i<0?'—':values[i]+' 个',at);
+            stat('历史范围',known.length?Math.min(...known)+'–'+Math.max(...known)+' 个':'—');
+            const delta=i<0?null:values[i]-known[0];
+            stat('较首次记录',delta==null?'—':(delta>0?'+':'')+delta+' 个');
+        } else {
+            const ref=series[1].values.findLastIndex(Number.isFinite);
+            const candidates=series[0].values.filter(Number.isFinite);
+            stat(select.value==='ir'?'保留方案 IR':'保留方案',i<0?'—':valueOf(select.value,values[i]),at);
+            stat(select.value==='ir'?'对照基线 IR':'对照基线',ref<0?'—':valueOf(select.value,series[1].values[ref]));
+            stat(select.value==='ir'?'有 IR 的候选':'有记录的候选',candidates.length+' 轮');
+        }
+        drawPoolHistory(plotRoot,rows,series,countMode,percentage);
+    }
+    select.onchange=update;
+    update();
+    poolResize=new ResizeObserver(update);
+    poolResize.observe(plotRoot,{box:'border-box'});
+}
+function renderTab() {
+    const root = byId('body'); root.replaceChildren();
+    if (!detail) return;
+    if (!selected.recorded) root.append(element('p','这轮存在中间日志，尚无完整的轮次结果。','notice'));
+    if (detail.unreadable) root.append(element('p',detail.unreadable+' 条记录缺失、仍在写入或未通过读取校验。','notice warning'));
+    const start = root.childNodes.length;
+    ({research:renderResearch,code:renderCode,metrics:renderMetrics,pool:renderPool})[currentTab](root);
+    if (root.childNodes.length === start) root.append(element('p','这一轮没有该类记录。','muted'));
+}
+async function openRound(number, scroll = false) {
+    const item = index.rounds.find(row => row.round === number);
+    if (!item) return;
+    request?.abort();
+    request = new AbortController();
+    const signal = request.signal;
+    selected = item; detail = null;
+    const offset = index.rounds.indexOf(item);
+    byId('prev').disabled = offset === 0;
+    byId('next').disabled = offset === index.rounds.length - 1;
+    byId('prev').onclick = () => choose(index.rounds[offset-1].round);
+    byId('next').onclick = () => choose(index.rounds[offset+1].round);
+    byId('round-title').textContent = roundLabel(number);
+    byId('round-status').textContent = [knownValues[item.action],status(item)].filter(Boolean).join(' · ');
+    renderList(scroll);
+    const root = byId('body');
+    root.replaceChildren(element('p',document.documentElement.lang==='en'?'Loading signed records for round '+number+'…':'正在读取第 '+number+' 轮的签名记录…','muted'));
+    try {
+        const result = loaded.get(number) || await get('/round/'+number,signal);
+        if (signal.aborted) return;
+        loaded.set(number,result);
+        if (loaded.size > 6) loaded.delete(loaded.keys().next().value);
+        detail = result;
+        renderTab();
+    } catch (error) {
+        if (signal.aborted) return;
+        root.replaceChildren(element('p',error.message,'notice warning'),action('重试',()=>openRound(number)));
+    }
+}
+function metricsCSV() {
+    const keys = [...new Set(index.rounds.flatMap(row => [...Object.keys(row.candidate || {}), ...Object.keys(row.selected || {})]))];
+    download('research-rounds.csv',[['round','action','evaluated','accepted',...keys.map(k=>'candidate_'+k),...keys.map(k=>'selected_'+k)],
+        ...index.rounds.map(row => [row.round,row.action,row.evaluated,row.accepted,...keys.map(k=>row.candidate?.[k]),...keys.map(k=>row.selected?.[k])])]);
+}
+function renderScenario(root, result, run) {
+    const node=section(root,'研究配置与场景');
+    if (!Object.keys(result).length) {
+        node.append(element('p','暂无签名场景记录。','muted'));
+        return;
+    }
+
+    const scenario=result.rich_style_description || '';
+    if (scenario.includes('Automated Quantitative Trading & Iterative Factors Evolution Demo')) {
+        const intro=element('details','','scenario-copy');
+        intro.open=true;
+        intro.append(element('summary','研究场景'));
+        const description=run.agents===6
+            ? 'R&D Agent Plus 是 QuantEvolve 从 RD-Agent 出发，自进化出的量化研究脚手架。它使用 Qlib 回测，由六个研究 agent 协作迭代因子与预测模型。'
+            : run.agents===0
+                ? '本次运行使用 RD-Agent-Plus基线，用于对照 R&D Agent Plus 的研究流程。'
+                : '本次运行采用量化研究流程，借助 Qlib 验证候选因子和模型。';
+        intro.append(element('p',description));
+        const steps=element('ol');
+        for (const step of [
+            '研究。根据历史实验和反馈提出候选假设，明确因子或模型要解决的问题。',
+            '开发。生成候选因子或模型代码，执行数据检查和运行测试。',
+            '评估。比较候选与保留方案的回测表现，记录选择依据，并把反馈用于下一轮。',
+        ]) steps.append(element('li',step));
+        intro.append(steps);
+        if (run.agents===6) {
+            intro.append(element('h3','六个研究 agent'),facts({
+                '探索分配':'根据历史尝试和表现，选择下一轮研究因子还是模型，保留探索机会。',
+                '结果诊断':'找出执行失败或表现不足的原因，为下一轮提供反馈。',
+                '执行准入':'在训练和回测前检查代码、模型入口及运行约束。',
+                '经验检索':'找出与当前提案相关的历史经验，供生成假设时使用。',
+                '候选判定':'依据实测表现决定是否采用候选方案，并记录理由。',
+                '研究规格':'把研究假设整理成可检验、可编码的计算计划。',
+            }));
+        }
+        node.append(intro);
+    } else if (scenario) {
+        disclosure(node,'研究场景记录',box=>box.append(element('pre',
+            scenario.replace(/\bR&D[- ]+Agent-Qlib\b|\bR&D[- ]+Agent\b(?!\s+Plus)/g,'R&D Agent Plus'))));
+    }
+
+    const settings=result.experiment_setting || '';
+    const qlibRow=settings.match(/^\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*Train:/m);
+    if (qlibRow) {
+        disclosure(node,'实验配置',box=>{
+            const items={'股票池':qlibRow[1],'场景预设模型':qlibRow[2],'初始因子集':qlibRow[3]};
+            const clean=settings.replaceAll('&nbsp;',' ');
+            for (const [split,name] of [['train','训练期'],['valid','验证期'],['test','研究回测期']]) {
+                const recorded=clean.match(new RegExp(split+'\\s*:\\s*(\\d{4}-\\d{2}-\\d{2})\\s+to\\s+(\\d{4}-\\d{2}-\\d{2})','i'));
+                const window=run.windows?.[split] || recorded?.slice(1);
+                if (window) items[name]=window.join(' 至 ');
+            }
+            box.append(facts(items),element('p','预设模型说明实验起点。候选模型见「研究与决策」，保留模型见「因子与模型池」。','muted'));
+        });
+    } else if (settings) {
+        disclosure(node,'实验配置记录',box=>box.append(element('pre',settings)));
+    }
+
+    const source=result.source_data || '';
+    if (source.includes('Adjusted daily price and volume data.') && source.includes('daily_pv.h5')) {
+        disclosure(node,'数据场景',box=>{
+            box.append(element('p','经调整的日频价量数据保存在 daily_pv.h5 中。文件为 HDF5，使用键 data 读取。索引由交易日期和证券代码构成。'));
+            box.append(facts({'开盘价':'$open','收盘价':'$close','最高价':'$high','最低价':'$low',
+                '成交量':'$volume','因子字段':'$factor','字段类型':'float32'}));
+        });
+    } else if (source) {
+        disclosure(node,'数据场景记录',box=>box.append(element('pre',source)));
+    }
+
+
+}
+async function auxiliary(kind) {
+    const root=byId('aux');
+    auxRequest?.abort();
+    poolResize?.disconnect();
+    if (root.dataset.kind===kind && !root.hidden) { root.hidden=true; return; }
+    auxRequest = new AbortController();
+    const signal = auxRequest.signal;
+    root.dataset.kind=kind; root.hidden=false;
+    root.replaceChildren(element('p','正在读取…','muted'));
+    try {
+        const result=await get('/'+kind,signal);
+        if (signal.aborted) return;
+        root.replaceChildren();
+        if (kind==='pool') { renderPoolHistory(root,result); return; }
+        if (kind==='scenario') { renderScenario(root,result,index); return; }
+        if (kind==='audit') {
+            const node=section(root,'研究审计记录');
+            const files={'mcp_calls.jsonl':'工具调用','mcp_evidence_latest.json':'最近一次证据记录',
+                'prompt_additions.jsonl':'提示词补充记录'};
+            for (const [file,data] of Object.entries(result)) {
+                disclosure(node,files[file],box=>box.append(element('pre',JSON.stringify(data,null,2))));
+            }
+            if (!Object.keys(result).length) node.append(element('p','暂无审计记录。','muted'));
+            return;
+        }
+        const node=section(root,'挖掘效率');
+        const keys=['evaluated','accepted','success_rate','intercepted','executed_failures','failure_interception_rate',
+            'total_seconds','mean_check_seconds','median_check_seconds','evaluated_per_hour','accepted_per_hour'];
+        node.append(facts(Object.fromEntries(keys.map(k=>[k,result[k]]))),element('p','统计来自已记录轮次。未评估轮次包含多种原因。','muted'));
+        if (result.checks?.length) node.append(action('下载轮次耗时 CSV',()=>download('research-timing.csv',
+            [['round','seconds'],...result.checks.map(v=>[v.check,v.seconds])])));
+        const comparison=element('div');
+        node.append(action('对照实验',async event=>{
+            const button=event.currentTarget;
+            button.disabled=true;
+            try {
+                const response=await demoFetch(interfaceURL('/api/runs'),{signal});
+                if (!response.ok) throw new Error();
+                const runs=(await response.json()).filter(run=>run.id!==key);
+                const picker=element('select'), table=element('div');
+                picker.setAttribute('aria-label','选择对照实验');
+                picker.add(new Option('选择对照实验',''));
+                for (const run of runs) picker.add(new Option(run.name,run.id));
+                if (!runs.length) { comparison.replaceChildren(element('p','暂无其他实验可对照。','muted')); return; }
+                comparison.replaceChildren(picker,table);
+                picker.onchange=async()=>{
+                    const selectedId=picker.value;
+                    table.replaceChildren();
+                    if (!selectedId) return;
+                    try {
+                        const values=await get('/efficiency?baseline='+encodeURIComponent(selectedId),signal);
+                        if (picker.value!==selectedId || signal.aborted) return;
+                        const group=stats=>Object.fromEntries(keys.map(k=>[k,stats[k]]));
+                        metricTable(table,{'当前实验':group(values),'对照实验':group(values.baseline)});
+                    } catch { if (!signal.aborted) table.replaceChildren(element('p','暂时无法读取本次记录。','muted')); }
+                };
+            } catch { if (!signal.aborted) comparison.replaceChildren(element('p','暂时无法读取本次记录。','muted')); }
+            finally { button.disabled=false; }
+        }),comparison);
+        comparison.previousElementSibling.hidden=true;
+        const usage=action('统计模型用量与任务通过率',async () => {
+            usage.disabled=true; usage.textContent='正在读取各轮验证与用量记录…';
+            try {
+                usageSnapshot = usageSnapshot || await get('/usage',signal);
+                if (signal.aborted) return;
+                const {completion,...counts}=usageSnapshot;
+                usage.replaceWith(counts.calls?facts(counts):element('p','暂无模型调用记录。','muted'));
+                if (!completion.length) return;
+                const total = completion.reduce((sum,row) => sum + row.steps[0].tasks,0);
+                const passed = threshold => completion.reduce((sum,row) =>
+                    sum + (row.steps.filter(step => step.version <= threshold).at(-1)?.cumulative || 0),0);
+                const validation = section(root,'各轮任务验证');
+                validation.append(element('p','已记录 '+completion.length+' 轮。最终累计通过 '+passed(Infinity)+' / '+total+' 项。','muted'));
+                validation.append(facts(Object.fromEntries([1,3,5,10].map(n=>['前 '+n+' 版累计通过',passed(n)+' / '+total]))));
+                validation.append(action('下载按轮次与版本的验证 CSV',()=>download('task-completion.csv',
+                    [['round','version','tasks','passed','cumulative'],
+                        ...completion.flatMap(row=>row.steps.map(step=>[row.round,step.version,step.tasks,step.passed,step.cumulative]))])));
+            } catch {
+                if (!signal.aborted) { usage.disabled=false; usage.textContent='重试验证与用量统计'; }
+            }
+        });
+        usage.hidden=true; node.append(usage);
+    } catch (error) {
+        if (!signal.aborted) root.replaceChildren(element('p',error.message,'notice warning'));
+    }
+}
+async function boot() {
+    const statusBox=byId('status');
+    try {
+        index = await get();
+        byId('run-name').textContent=index.name;
+        byId('audit-tool').hidden=!index.has_audit;
+        byId('tools').hidden=false;
+        if (!index.rounds.length) {
+            statusBox.hidden=false; statusBox.textContent='该实验尚无逐轮研究日志。'; return;
+        }
+        byId('workspace').hidden=false; statusBox.hidden=true;
+        const wanted=Number(location.hash.replace('#round-',''));
+        const last=index.rounds.filter(row=>row.recorded).at(-1) || index.rounds.at(-1);
+        const number=index.rounds.some(row=>row.round===wanted)?wanted:last.round;
+        history.replaceState(null,'','#round-'+number);
+        await openRound(number,true);
+    } catch (error) {
+        statusBox.hidden=false; statusBox.textContent=error.message;
+    }
+}
+byId('find').oninput=()=>renderList();
+byId('filter').onchange=()=>renderList();
+byId('refresh').onclick=()=>{ loaded.clear(); usageSnapshot=undefined; boot(); };
+byId('tools').addEventListener('click',event=>{
+    const kind=event.target.dataset.aux;
+    if (kind==='csv') metricsCSV(); else if(kind) auxiliary(kind);
+});
+byId('tabs').addEventListener('click',event=>{
+    if (!event.target.dataset.tab || !detail) return;
+    currentTab=event.target.dataset.tab;
+    for(const button of byId('tabs').querySelectorAll('button'))
+        button.setAttribute('aria-pressed',String(button===event.target));
+    renderTab();
+});
+window.addEventListener('hashchange',()=> { if(index) openRound(Number(location.hash.replace('#round-','')),true); });
+boot();
+</script>
+</body>
+</html>

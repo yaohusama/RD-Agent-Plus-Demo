@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量化研究简报 · R&amp;D Agent Plus</title>
+<link rel="stylesheet" href="workbench-theme.css">
+<style>
+:root {
+    font: 15px/1.6 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+button, select, input { font: inherit; }
+a { color: inherit; }
+button, select { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.shell { width: min(1190px, calc(100% - 72px)); margin-inline: auto; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--ring); }
+.topbar .shell, .controls, .brand { display: flex; align-items: center; }
+.topbar .shell { padding-block: 11px; justify-content: space-between; gap: 20px; }
+.brand { gap: 11px; font-size: 15px; white-space: nowrap; letter-spacing: -.025em; }
+.brand svg { width: 31px; height: 31px; }
+.controls { gap: 10px; min-width: 0; }
+.controls label { color: var(--muted); white-space: nowrap; }
+select, .quiet { border: 1px solid var(--ring); border-radius: 9px; background: var(--card); color: var(--ink); padding: 7px 10px; }
+select { min-width: 0; max-width: min(38vw, 440px); text-overflow: ellipsis; }
+.quiet { white-space: nowrap; }
+.quiet:hover, select:hover { border-color: var(--accent); }
+main.shell { padding-block: 20px 34px; }
+.snapshot { border: 1px solid var(--ring); border-radius: 16px; overflow: hidden; background: var(--card); margin-bottom: 14px; }
+.hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(185px, 25%);
+    align-items: center; gap: 13px 22px; padding: 15px 20px;
+    background: linear-gradient(118deg, var(--hero-start), var(--hero-end));
+    color: var(--hero-ink);
+}
+.hero :is(p, h1) { margin: 0; }
+.hero .identity { color: var(--accent); font-size: 12px; font-weight: 650; }
+.hero h1 { font-size: clamp(24px, 2.8vw, 34px); font-weight: 600; line-height: 1.25; margin-block: 4px; }
+.hero h1:lang(zh) {
+    font-family: "Hiragino Sans GB", DengXian, "Source Han Sans SC", "Noto Sans CJK SC", "Microsoft YaHei UI", sans-serif;
+    font-size: clamp(23px, 2.5vw, 30px);
+    font-weight: 700;
+    letter-spacing: .015em;
+}
+.hero h1:lang(en) { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.025em; }
+.journal-link { display: inline-flex; gap: 7px; align-items: center; padding: 6px 11px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 650; text-decoration: none; }
+.journal-link:hover { background: var(--accent-hover); }
+.hero .summary { color: var(--hero-muted); max-width: 48em; font-size: 13px; }
+.hero .progress { color: var(--hero-muted); border-left: 1px solid var(--hero-line); padding-left: 16px; font-size: 12px; }
+.progress-number, .value, td:not(:first-child) { font-variant-numeric: lining-nums tabular-nums; }
+.progress-number, .metric .value { font-family: "Aptos", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0; }
+.progress-number { display: block; font-size: clamp(19px, 2.2vw, 27px); font-weight: 600; line-height: 1.2; color: var(--hero-ink); margin-block: 1px 5px; }
+progress { appearance: none; width: 100%; height: 5px; background: var(--hero-track); border: 0; border-radius: 6px; display: block; color: var(--accent); }
+progress::-webkit-progress-bar { background: var(--hero-track); border-radius: 6px; }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 6px; }
+progress::-moz-progress-bar { background: var(--accent); border-radius: 6px; }
+.progress p { margin-top: 4px; font-size: 12px; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ring); }
+.metric { min-width: 0; margin: 0; padding: 8px 20px 10px; }
+.metric + .metric { border-left: 1px solid var(--ring); }
+.metric:first-child .value { color: var(--accent); }
+.metric dt { font-size: 13px; font-weight: 650; }
+.metric dd { margin: 0; }
+.metric .value { display: block; font-size: clamp(22px, 2.45vw, 32px); font-weight: 600; line-height: 1.17; margin-block: 2px; }
+.metric .definition, .muted { color: var(--muted); font-size: 13px; }
+.metric .definition { font-size: 12px; }
+.panel { background: var(--card); border: 1px solid var(--ring); border-radius: 16px; padding: 22px 24px; }
+.panel-head { display: flex; justify-content: space-between; align-items: start; gap: 12px 24px; flex-wrap: wrap; }
+h2 { font-size: 21px; letter-spacing: -.035em; margin: 0; }
+.panel p { margin: 4px 0 0; }
+.switch { display: inline-flex; gap: 3px; padding: 3px; background: var(--page); border-radius: 9px; }
+.switch button { border: 0; background: transparent; padding: 6px 11px; border-radius: 6px; color: var(--muted); white-space: nowrap; font-size: 13px; }
+.switch button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); }
+.chart { display: block; width: 100%; height: 278px; margin-top: 8px; touch-action: pan-y; }
+.chart text { font: 11px system-ui, sans-serif; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.scrubber { display: grid; grid-template-columns: auto minmax(62px, 320px) 1fr; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.scrubber input { width: 100%; margin: 0; accent-color: var(--accent); }
+.scrubber output { font-weight: 650; color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 13px; margin-top: 10px; }
+.legend i { display: inline-block; vertical-align: middle; margin-right: 6px; }
+.legend .line { width: 18px; height: 2px; background: var(--accent); }
+.legend .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--s4); }
+.legend .accepted { width: 8px; height: 8px; border-radius: 50%; background: var(--hero-highlight); border: 1px solid var(--accent); }
+.lower { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+.research-aside { display: grid; gap: 12px; }
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; white-space: nowrap; }
+th, td { padding: 9px 10px; }
+th:first-child, td:first-child { padding-left: 0; }
+th { color: var(--muted); font-weight: 550; }
+td { border-top: 1px solid var(--ring); }
+tbody td:first-child { font-weight: 650; }
+.link { display: inline-block; margin-top: 10px; font-weight: 650; color: var(--accent); text-underline-offset: 4px; }
+button.link { background: transparent; border: 0; padding: 0; text-decoration: underline; }
+.context-card, .journal-card { padding: 14px 18px; }
+.context { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 8px 0 0; font-size: 13px; }
+.context div { min-width: 0; }
+.context dt { color: var(--muted); font-size: 12px; }
+.context dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.journal-card { background: var(--wash); border-color: var(--hero-line); }
+.journal-card h2 { font-size: 17px; }
+.journal-card .muted { margin: 3px 0 10px; }
+.panel .scope { margin-top: 12px; }
+.evaluation {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    gap: 14px 28px; margin-top: 16px; background: var(--surface);
+}
+.evaluation p { max-width: 46em; }
+.evaluation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.evaluation-actions a { margin: 0; }
+.evaluation-actions .primary {
+    display: inline-block; border-radius: 9px; background: var(--accent);
+    color: var(--accent-ink); padding: 8px 13px; font-weight: 650; text-decoration: none;
+    font-size: 13px;
+}
+.evaluation-actions .primary:hover { background: var(--accent-hover); }
+#status { margin: 10px 0 0; color: var(--muted); }
+#status:empty { display: none; }
+@media (max-width: 820px) {
+    .shell { width: calc(100% - 40px); }
+    .hero { padding: 13px 16px; gap: 13px; }
+    .lower { grid-template-columns: 1fr; }
+    .evaluation { grid-template-columns: 1fr; }
+}
+@media (max-width: 570px) {
+    .shell { width: calc(100% - 28px); }
+    .topbar .shell { flex-wrap: wrap; gap: 9px; padding-block: 10px; }
+    .controls { width: 100%; font-size: 13px; }
+    select { flex: 1; max-width: none; }
+    main.shell { padding-block: 16px 25px; }
+    .hero { grid-template-columns: 1fr; padding: 12px; gap: 8px; }
+    .hero .progress { border-left: 0; border-top: 1px solid var(--hero-line); padding: 6px 0 0; }
+    .metric { padding: 7px 8px; }
+    .metric dt, .metric .definition { font-size: 11px; }
+    .metric .value { font-size: clamp(19px, 6vw, 29px); }
+    .panel { padding: 16px 12px; }
+    .chart { height: 226px; }
+    .scrubber { grid-template-columns: auto minmax(0, 1fr); }
+    .scrubber output { grid-column: 1 / -1; min-height: 19px; }
+}
+@media (max-width: 380px) {
+    .context { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+    <div class="shell">
+        <strong class="brand">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="var(--accent)"/>
+                <path d="M7.5 22h5v-4h5v-4h6v-4" fill="none" stroke="var(--accent-ink)" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+            </svg>
+            R&amp;D Agent Plus
+        </strong>
+        <div class="controls">
+            <label for="runs">实验</label>
+            <select id="runs" disabled></select>
+            <button type="button" class="quiet" id="refresh" hidden>刷新</button>
+        <button type="button" id="language-switch" class="quiet" aria-label="切换到英文">English</button>
+        </div>
+    </div>
+</header>
+<aside aria-label="公开只读演示 · 已保存的实验与评测结果" style="margin:12px auto;padding:10px 18px;max-width:1160px;background:var(--wash);border-radius:8px;color:var(--ink)"><strong>公开只读演示 · 已保存的实验与评测结果</strong><br>可切换轮次和评测结果。此演示展示公开指标，不运行新实验。</aside>
+<main class="shell">
+    <div id="status" role="status">正在读取实验记录…</div>
+    <div id="dashboard" hidden>
+        <div class="snapshot">
+            <section class="hero" aria-labelledby="headline">
+                <div>
+                    <p class="identity" id="identity">研究简报</p>
+                    <h1 id="headline">量化策略演进</h1>
+                    <p class="summary" id="summary"></p>
+                </div>
+                <div class="progress">
+                    <span>研究进度</span>
+                    <strong class="progress-number" id="progress-value"></strong>
+                    <progress id="progress" aria-label="迭代轮数" hidden></progress>
+                    <p id="progress-detail"></p>
+                </div>
+            </section>
+
+            <section class="metrics" aria-label="当前入选方案的扣费后回测指标">
+                <dl class="metric">
+                    <dt>超额信息比率</dt>
+                    <dd class="value" id="metric-ir">—</dd>
+                    <dd class="definition">每单位主动风险的超额收益</dd>
+                </dl>
+                <dl class="metric">
+                    <dt>年化超额收益</dt>
+                    <dd class="value" id="metric-arr">—</dd>
+                    <dd class="definition">相对基准的年化表现</dd>
+                </dl>
+                <dl class="metric">
+                    <dt>超额最大回撤</dt>
+                    <dd class="value" id="metric-mdd">—</dd>
+                    <dd class="definition">超额净值的最大峰谷跌幅</dd>
+                </dl>
+            </section>
+        </div>
+
+        <section class="panel" aria-labelledby="chart-title">
+            <div class="panel-head">
+                <div>
+                    <h2 id="chart-title">策略筛选轨迹</h2>
+                    <p class="muted">每轮回测候选因子或模型，按实验目标决定是否更新方案。图中指标已扣除交易成本。</p>
+                </div>
+                <div class="switch" role="group" aria-label="图表指标" id="switch">
+                    <button type="button" data-metric="ir" aria-pressed="true">信息比率</button>
+                    <button type="button" data-metric="arr" aria-pressed="false">收益</button>
+                    <button type="button" data-metric="mdd" aria-pressed="false">回撤</button>
+                </div>
+            </div>
+            <p class="scope muted" id="empty-chart" hidden>当前指标暂无可用的扣费后超额回测数据。</p>
+            <div id="chart-content" hidden>
+                <div class="legend" aria-hidden="true">
+                    <span><i class="line"></i>当轮保留方案</span>
+                    <span><i class="dot"></i>已评估候选</span>
+                    <span><i class="accepted"></i>方案入选点</span>
+                </div>
+                <svg class="chart" id="chart" role="img" aria-labelledby="svg-title svg-description"></svg>
+                <div class="scrubber" id="scrubber">
+                    <label for="round">查看轮次</label>
+                    <input type="range" id="round" min="0" value="0">
+                    <output for="round" id="trace"></output>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel evaluation" aria-labelledby="evaluation-title">
+            <div>
+                <h2 id="evaluation-title">不同市场/时期与因子评测</h2>
+                <p class="muted">RD-Agent-Bench 使用冻结模型在不同股票池和时期进行评测，结果页列出覆盖日期和净值，可查看留出期。在 AlphaBench 样本外 bench 上评测 R&amp;D Agent Plus 挖掘出的逐因子的 IC、Rank IC 和换手等指标，观察泛化性。</p>
+            </div>
+            <div class="evaluation-actions">
+                <a class="primary" id="open-benchmark">不同市场/时期（可选留出期）评测 →</a>
+                <a class="link" id="open-alphabench">AlphaBench 因子评测 →</a>
+            </div>
+        </section>
+
+        <div class="lower">
+            <section class="panel" aria-labelledby="milestone-title">
+                <h2 id="milestone-title">历次入选方案</h2>
+                <p class="muted" id="milestone-note"></p>
+                <div class="table-wrap">
+                    <table id="milestones" hidden>
+                        <thead><tr><th scope="col">轮次</th><th scope="col">研究方向</th><th scope="col">信息比率</th><th scope="col">年化超额</th><th scope="col">最大回撤</th></tr></thead>
+                        <tbody id="milestone-rows"></tbody>
+                    </table>
+                </div>
+                <button type="button" class="link" id="all-milestones" aria-expanded="false" aria-controls="milestone-rows" hidden>查看全部</button>
+            </section>
+            <div class="research-aside">
+                <section class="panel context-card" aria-labelledby="context-title">
+                    <h2 id="context-title">回测范围</h2>
+                    <dl class="context" id="windows"></dl>
+                </section>
+                <section class="panel journal-card" aria-labelledby="journal-title">
+                    <h2 id="journal-title">逐轮研究日志</h2>
+                    <p class="muted">原始日志保留逐轮假设、生成的代码、执行反馈，以及候选池与挖掘效率。</p>
+                    <a class="journal-link" id="open">打开完整逐轮研究日志 <span aria-hidden="true">→</span></a>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+<style>[hidden]{display:none!important}</style>
+<script src="demo.js"></script>
+<script>
+function interfaceURL(value) {
+    const url = new URL(value,location.href);
+    if (document.documentElement.lang === 'en') url.searchParams.set('lang','en');
+    return url;
+}
+const languageButton = document.getElementById('language-switch');
+if (document.documentElement.lang === 'en') {
+    languageButton.textContent = '中文';
+    languageButton.setAttribute('aria-label','Switch to Chinese');
+}
+languageButton.onclick = () => {
+    const url = new URL(location.href);
+    if (document.documentElement.lang === 'en') url.searchParams.delete('lang');
+    else url.searchParams.set('lang','en');
+    if (url.pathname.endsWith('/')) url.pathname += 'index.html';
+        url.pathname = url.pathname.endsWith('-en.html')
+            ? url.pathname.replace('-en.html', '.html')
+            : url.pathname.replace('.html', '-en.html');
+        url.searchParams.delete('lang');
+        location.href = url.href;
+};
+const byId = id => document.getElementById(id);
+const roundLabel = round => document.documentElement.lang === 'en' ? 'Round ' + round : '第 ' + round + ' 轮';
+const select = byId('runs');
+const chart = byId('chart');
+const slider = byId('round');
+const metrics = {ir: '超额信息比率', arr: '年化超额收益', mdd: '超额最大回撤'};
+const actionLabel = {factor: '因子研究', model: '模型研究'};
+let selectedRun = '';
+let overview;
+let activeMetric = 'ir';
+let activeRound = 0;
+let expanded = false;
+let chartX;
+let refreshVersion = 0;
+
+function formatMetric(value, metric, digits = 2) {
+    if (!Number.isFinite(value)) return '—';
+    return metric === 'ir' ? value.toFixed(digits) : (value * 100).toFixed(digits) + '%';
+}
+
+function svg(tag, attributes = {}, value = '') {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, val] of Object.entries(attributes)) node.setAttribute(key, val);
+    if (value) node.textContent = value;
+    return node;
+}
+
+function drawChart() {
+    if (!overview) return;
+    const rows = overview.rounds;
+    const metric = activeMetric;
+    const values = rows.flatMap(row => [row.selected[metric], row.candidate[metric]]).filter(Number.isFinite);
+    byId('empty-chart').hidden = values.length > 0;
+    byId('chart-content').hidden = !values.length;
+    chart.replaceChildren();
+    chartX = null;
+    if (!values.length) return;
+
+    const width = chart.clientWidth;
+    const height = chart.clientHeight;
+    if (width <= 70 || height <= 50) return;
+    chart.setAttribute('viewBox', [0, 0, width, height].join(' '));
+    chart.append(
+        svg('title', {id: 'svg-title'}, metrics[metric] + '逐轮走势'),
+        svg('desc', {id: 'svg-description'}, '实线为保留方案，浅色点为候选，琥珀色点标记入选轮次。可通过图下方的滑块逐轮读取数值。')
+    );
+
+    const left = 51, top = 14, right = width - 18, bottom = height - 31;
+    const first = rows[0].round, last = rows[rows.length - 1].round;
+    const minValue = values.reduce((a, b) => Math.min(a, b));
+    const maxValue = values.reduce((a, b) => Math.max(a, b));
+    const span = maxValue - minValue || Math.max(Math.abs(minValue) * .2, .01);
+    const low = minValue - span * .12, high = maxValue + span * .12;
+    const x = round => first === last ? (left + right) / 2 : left + (round - first) / (last - first) * (right - left);
+    const y = value => bottom - (value - low) / (high - low) * (bottom - top);
+    chartX = x;
+    for (let i = 0; i <= 4; i++) {
+        const value = low + (high - low) * i / 4;
+        const pos = y(value);
+        chart.append(
+            svg('line', {x1: left, x2: right, y1: pos, y2: pos, stroke: 'var(--grid)'}),
+            svg('text', {x: left - 8, y: pos + 4, 'text-anchor': 'end'}, formatMetric(value, metric, 1))
+        );
+    }
+    const tickCount = Math.min(width < 450 ? 3 : 6, Math.max(1, last - first));
+    const ticks = new Set(Array.from({length: tickCount + 1}, (_, i) => Math.round(first + (last - first) * i / tickCount)));
+    for (const tick of ticks) {
+        chart.append(svg('text', {x: x(tick), y: height - 8, 'text-anchor': 'middle'}, roundLabel(tick)));
+    }
+
+    let path = '';
+    let previous;
+    for (const row of rows) {
+        const xpos = x(row.round);
+        const candidate = row.candidate[metric];
+        const value = row.selected[metric];
+        if (row.evaluated && Number.isFinite(candidate)) {
+            chart.append(svg('circle', {cx: xpos, cy: y(candidate), r: 2.3, fill: 'var(--s4)', opacity: .63}));
+        }
+        if (Number.isFinite(value)) {
+            path += previous ? 'H' + xpos + 'V' + y(value) : 'M' + xpos + ',' + y(value);
+        }
+        previous = Number.isFinite(value);
+    }
+    chart.append(svg('path', {d: path, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}));
+    for (const row of rows) {
+        const value = row.selected[metric];
+        if ((row.accepted || rows.length === 1) && Number.isFinite(value)) {
+            chart.append(svg('circle', {cx: x(row.round), cy: y(value), r: 4, fill: 'var(--hero-highlight)', stroke: 'var(--accent)', 'stroke-width': 1.4}));
+        }
+    }
+    chart.append(svg('line', {id: 'cursor', y1: top, y2: bottom, stroke: 'var(--axis)', 'stroke-dasharray': '4 4', 'pointer-events': 'none'}));
+    slider.max = rows.length - 1;
+    slider.disabled = rows.length < 2;
+    showRound(activeRound);
+}
+
+function showRound(index) {
+    const row = overview.rounds[index];
+    if (!row || !chartX) return;
+    activeRound = index;
+    slider.value = index;
+    slider.setAttribute('aria-valuetext', roundLabel(row.round));
+    const xpos = chartX(row.round);
+    const cursor = byId('cursor');
+    cursor.setAttribute('x1', xpos);
+    cursor.setAttribute('x2', xpos);
+    const details = [roundLabel(row.round)];
+    const action = actionLabel[row.action];
+    if (action) details.push(action);
+    if (row.accepted) details.push('已入选');
+    if (!row.evaluated) details.push('未完成候选评估');
+    details.push('保留方案 ' + formatMetric(row.selected[activeMetric], activeMetric));
+    if (row.evaluated && Number.isFinite(row.candidate[activeMetric])) {
+        details.push('候选 ' + formatMetric(row.candidate[activeMetric], activeMetric));
+    }
+    byId('trace').value = details.join(' · ');
+}
+
+function renderMilestones() {
+    const accepted = overview.rounds.filter(row => row.accepted).reverse();
+    const visible = expanded ? accepted : accepted.slice(0, 5);
+    byId('milestones').hidden = !visible.length;
+    byId('milestone-note').textContent = accepted.length ? '共 ' + accepted.length + ' 次方案入选，按轮次倒序。' : '暂无方案入选记录。';
+    const button = byId('all-milestones');
+    button.hidden = accepted.length <= 5;
+    button.textContent = expanded ? '收起较早轮次' : '查看全部';
+    button.setAttribute('aria-expanded', expanded);
+    byId('milestone-rows').replaceChildren(...visible.map(row => {
+        const tr = document.createElement('tr');
+        for (const value of [roundLabel(row.round), actionLabel[row.action] || '—', ...Object.keys(metrics).map(metric => formatMetric(row.selected[metric], metric))]) {
+            tr.insertCell().textContent = value;
+        }
+        return tr;
+    }));
+}
+
+function addContext(label, value) {
+    const pair = document.createElement('div');
+    const name = document.createElement('dt');
+    const detail = document.createElement('dd');
+    name.textContent = label;
+    detail.textContent = value;
+    pair.append(name, detail);
+    byId('windows').append(pair);
+}
+
+function evaluationLink(run, tab) {
+    const url = demoLink('evaluation.html');
+    url.searchParams.set('tab',tab);
+    url.searchParams.set('run',run.name);
+    return url.href;
+}
+
+function render(run, result, keepRound) {
+    overview = result;
+    const rows = result.rounds;
+    const last = rows[rows.length - 1];
+    const accepted = rows.filter(row => row.accepted);
+    const initial = rows.find(row => Number.isFinite(row.selected.ir));
+    const currentIR = last?.selected.ir;
+    activeRound = keepRound ? Math.min(activeRound, rows.length - 1) : rows.length - 1;
+    byId('identity').textContent = result.agents === 6 ? 'R&D Agent Plus · 自进化出的量化研究系统' :
+        result.agents === 0 ? 'RD-Agent-Plus基线' : '量化研究实验';
+    byId('summary').textContent = initial && last.round > initial.round && Number.isFinite(currentIR)
+        ? '保留方案的超额信息比率从第 ' + initial.round + ' 轮的 ' + formatMetric(initial.selected.ir, 'ir')
+          + ' 变为 ' + formatMetric(currentIR, 'ir') + '。研究过程累计采纳 ' + accepted.length + ' 次方案。'
+        : rows.length ? '汇总逐轮候选评估与方案入选记录。' : '当前实验暂无轮次记录。';
+    byId('progress-value').textContent = last ? last.round + (result.limit ? ' / ' + result.limit : '') + ' 轮' : '暂无记录';
+    const progress = byId('progress');
+    progress.hidden = !result.limit || !last || last.round > result.limit;
+    if (!progress.hidden) {
+        progress.max = result.limit;
+        progress.value = last.round;
+    }
+    byId('progress-detail').textContent = rows.length ? '已记录 ' + rows.length + ' 轮 · ' + rows.filter(row => row.evaluated).length + ' 轮完成候选评估'
+        : result.limit ? '迭代上限 ' + result.limit + ' 轮' : '';
+    for (const metric of Object.keys(metrics)) {
+        byId('metric-' + metric).textContent = formatMetric(last?.selected[metric], metric);
+    }
+    byId('windows').replaceChildren();
+    for (const [split, label] of [['train', '训练期'], ['valid', '验证期'], ['test', '回测期']]) {
+        if (result.windows[split]) addContext(label, result.windows[split].join(' 至 '));
+    }
+    if (!Object.keys(result.windows).length) addContext('研究期', '暂无已登记日期');
+    if (result.seed !== null) addContext('种子', result.seed);
+    const native = byId('open');
+    native.href = demoLink('research.html').href;
+    byId('open-benchmark').href = evaluationLink(run, 'native');
+    byId('open-alphabench').href = evaluationLink(run, 'ab');
+    byId('dashboard').hidden = false;
+    renderMilestones();
+    drawChart();
+}
+
+async function refresh() {
+    const version = ++refreshVersion;
+    try {
+        const response = await demoFetch('/api/runs', {cache: 'no-store'});
+        if (!response.ok) throw new Error('list');
+        const runs = await response.json();
+        if (version !== refreshVersion) return;
+        const key = location.hash.slice(1) ||
+            runs.find(run => run.name === new URLSearchParams(location.search).get('run'))?.id;
+        const options = Array.from(select.options);
+        if (options.length !== runs.length || runs.some((run, i) => options[i].value !== run.id || options[i].text !== run.name)) {
+            select.replaceChildren(...runs.map(run => new Option(run.name, run.id)));
+        }
+        select.disabled = !runs.length;
+        if (!runs.length) {
+            byId('dashboard').hidden = true;
+            byId('status').textContent = '暂未发现实验。';
+            selectedRun = '';
+            return;
+        }
+        const run = runs.find(item => item.id === key) || runs[0];
+        select.value = run.id;
+        if (run.id !== location.hash.slice(1)) history.replaceState(null, '', '#' + run.id);
+        const keepRound = selectedRun === run.id;
+        if (!keepRound) {
+            expanded = false;
+            byId('dashboard').hidden = true;
+            byId('status').textContent = '正在读取实验记录…';
+        }
+        const data = await demoFetch('/api/runs/' + encodeURIComponent(run.id) + '/overview', {cache: 'no-store'});
+        if (!data.ok) throw new Error('overview');
+        const result = await data.json();
+        if (version !== refreshVersion) return;
+        const followLatest = keepRound && activeRound === overview.rounds.length - 1;
+        render(run, result, keepRound && !followLatest);
+        selectedRun = run.id;
+        byId('status').textContent = '';
+    } catch (error) {
+        if (version === refreshVersion) byId('status').textContent = '实验数据暂不可读，请刷新重试。';
+    }
+}
+
+byId('switch').addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    activeMetric = button.dataset.metric;
+    for (const item of byId('switch').querySelectorAll('button')) {
+        item.setAttribute('aria-pressed', item === button);
+    }
+    drawChart();
+});
+slider.addEventListener('input', () => showRound(Number(slider.value)));
+chart.addEventListener('pointermove', event => {
+    if (!chartX || event.pointerType === 'touch') return;
+    const offset = event.clientX - chart.getBoundingClientRect().left;
+    const index = overview.rounds.reduce((closest, row, i, rows) =>
+        Math.abs(chartX(row.round) - offset) < Math.abs(chartX(rows[closest].round) - offset) ? i : closest, 0);
+    if (index !== activeRound) showRound(index);
+});
+byId('all-milestones').addEventListener('click', () => {
+    expanded = !expanded;
+    renderMilestones();
+});
+select.addEventListener('change', () => { location.hash = select.value; });
+byId('refresh').addEventListener('click', refresh);
+window.addEventListener('hashchange', refresh);
+new ResizeObserver(drawChart).observe(chart);
+refresh();
+
+</script>
+</body>
+</html>

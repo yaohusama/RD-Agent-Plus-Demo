@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research log · R&amp;D Agent Plus</title>
+<link rel="stylesheet" href="workbench-theme.css">
+<script src="formulas/katex.min.js"></script>
+<script src="formulas/formula.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.shell{width:min(1190px,calc(100% - 48px));margin-inline:auto}
+.top{border-bottom:1px solid var(--ring);background:var(--card)}
+.top .shell{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.top-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-shrink:0}
+.brand{font-weight:750;display:flex;align-items:center;gap:9px;color:var(--ink)}
+.brand-mark{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:var(--accent);color:white}
+main{padding-block:26px 40px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:17px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;letter-spacing:-.05em}
+h2{font-size:23px;line-height:1.2}
+h3{font-size:16px;line-height:1.35}
+.intro p,.muted{color:var(--muted)}
+.intro p{margin-top:5px;overflow-wrap:anywhere}
+.tools,.navigation,.tabs,.file-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.button,select,input{border:1px solid var(--ring);border-radius:8px;padding:6px 10px;background:var(--card)}
+button.button:hover,.button[aria-pressed=true]{background:var(--wash);border-color:var(--axis)}
+button:disabled{opacity:.55;cursor:default}
+.workspace{display:grid;grid-template-columns:235px minmax(0,1fr);gap:14px;align-items:start}
+.panel,.sidebar{background:var(--card);border:1px solid var(--ring);border-radius:14px}
+.sidebar{padding:10px;position:sticky;top:10px}
+.filters{display:grid;gap:7px}
+.filters input,.filters select{width:100%;min-width:0}
+.round-list{display:grid;gap:3px;max-height:min(67vh,630px);overflow:auto;margin-top:8px}
+.round-list button{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px;border:1px solid transparent;border-radius:8px;background:transparent;text-align:left;width:100%}
+.round-list button:hover,.round-list button[aria-current=true]{background:var(--wash);border-color:var(--ring)}
+.round-list small{color:var(--muted);white-space:nowrap}
+.detail-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 18px;background:var(--surface);border-radius:14px 14px 0 0;border-bottom:1px solid var(--ring)}
+.detail-head small{color:var(--accent);font-weight:650}
+.detail-head h2{margin-bottom:3px}
+.tabs{padding:9px 16px;border-bottom:1px solid var(--ring)}
+.tabs button{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:7px 8px}
+.tabs button[aria-pressed=true]{color:var(--accent);font-weight:700;border-bottom-color:var(--accent)}
+#body,#aux{padding:17px 18px}
+#aux{margin-bottom:14px}
+#body section + section,#aux section + section{margin-top:18px}
+#body section>h3,#aux section>h3{margin-bottom:7px}
+.muted{font-size:13px}
+.notice{color:var(--muted);padding:8px 10px;border-radius:8px;background:var(--wash);margin-bottom:10px}
+.warning{background:var(--note-bg);color:var(--note-ink)}
+.facts{margin:5px 0;display:grid;gap:0}
+.facts div{display:grid;grid-template-columns:minmax(74px,135px) minmax(0,1fr);gap:10px;padding-block:6px;border-bottom:1px solid var(--grid)}
+dt{color:var(--muted);overflow-wrap:anywhere}
+dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:6px;border:1px solid var(--ring);border-radius:8px;padding:7px 10px;background:var(--surface)}
+details[open]{background:var(--card)}
+summary{cursor:pointer;color:var(--accent);font-weight:650;overflow-wrap:anywhere}
+details .facts{margin-bottom:3px}
+pre{max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--page);border:1px solid var(--ring);padding:9px;border-radius:8px;font:12px/1.55 ui-monospace,monospace}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid);min-width:65px}
+th{color:var(--muted);background:var(--surface)}
+.chart{width:100%;height:auto;display:block;margin-block:7px}
+.chart text{font:13px system-ui,sans-serif;fill:var(--muted)}
+.legend{display:flex;gap:5px 16px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.legend i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:5px;background:var(--series)}
+.pool-control{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pool-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,24%);gap:clamp(16px,2.4vw,28px);margin-top:10px}
+.pool-plot{min-width:0;border:1px solid var(--ring);border-radius:9px;padding:4px 8px;background:var(--surface)}
+.pool-stats{margin:0;padding:5px 13px;border:1px solid var(--ring);border-radius:9px;background:var(--wash);font-size:12px;font-variant-numeric:tabular-nums}
+.pool-stats div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 6px;padding:6px 0}
+.pool-stats div+div{border-top:1px solid var(--ring)}
+.pool-stats dt{color:var(--muted)}
+.pool-stats dd{margin:0;color:var(--ink);font-weight:650;white-space:nowrap}
+.pool-stats small{grid-column:1/-1;color:var(--muted);font-size:11px}
+.pool-stats div:first-child dd{color:var(--accent);font-size:16px}
+.pool-plot svg{display:block;width:100%;height:auto}
+.pool-plot text{fill:var(--muted);font:11px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.pool-plot .legend{column-gap:13px;font-size:12px;padding:0 6px 6px}
+.pool-plot .legend .dot{width:7px;height:7px;border-radius:50%}
+.pool-plot .legend .dashed{background:none;border-top:2px dashed var(--series)}
+.scenario-copy summary{font-size:16px}
+.scenario-copy summary + p{margin-top:7px}
+.scenario-copy h3{margin:12px 0 3px}
+.scenario-copy ol{margin:8px 0;padding-left:22px}
+.scenario-copy li + li{margin-top:4px}
+@media(max-width:720px){
+ .shell{width:calc(100% - 24px)}
+ .top-actions{gap:5px}
+ .top-actions :is(.button,.overview-link){font-size:12px;padding:5px 8px}
+ .workspace{grid-template-columns:1fr}
+ .sidebar{position:static}
+ .filters{grid-template-columns:1fr 1fr}
+ .round-list{max-height:128px}
+ .tabs,#body,#aux,.detail-head{padding-inline:10px}
+ .facts div{grid-template-columns:85px minmax(0,1fr)}
+}
+@media(max-width:620px){
+ .pool-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .pool-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 12px}
+ .pool-stats div+div{border-top:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+    <div class="shell">
+        <a id="back" class="brand"><span class="brand-mark" aria-hidden="true">⌁</span>R&amp;D Agent Plus</a>
+        <div class="top-actions">
+            <button type="button" id="language-switch" class="button" aria-label="Switch to English">English</button>
+            <a class="overview-link" id="back-overview"><span aria-hidden="true">←</span> Back to overview</a>
+        </div>
+    </div>
+</header>
+<aside aria-label="Public demo · Saved research and evaluation results" style="margin:12px auto;padding:10px 18px;max-width:1160px;background:var(--wash);border-radius:8px;color:var(--ink)"><strong>Public demo · Saved research and evaluation results</strong><br>Browse rounds and results. The demo displays published metrics and runs no jobs.</aside>
+<main class="shell">
+    <div class="intro">
+        <div><h1>Research log by round</h1><p id="run-name"></p></div>
+        <div class="tools" id="tools" hidden>
+            <button type="button" class="button" data-aux="scenario" hidden aria-controls="aux">Research settings</button>
+            <button type="button" class="button" data-aux="efficiency" aria-controls="aux">Research efficiency</button>
+            <button type="button" class="button" data-aux="pool" aria-controls="aux">Factor pool history</button>
+            <button type="button" class="button" id="audit-tool" data-aux="audit" aria-controls="aux" hidden>Audit log</button>
+            <button type="button" class="button" data-aux="csv">Download round metrics</button>
+            <button type="button" class="button" id="refresh" hidden>Refresh</button>
+        </div>
+    </div>
+    <div id="status" role="status" class="notice">Loading rounds…</div>
+    <section id="aux" class="panel" aria-label="Experiment details" hidden></section>
+    <div class="workspace" id="workspace" hidden>
+        <aside class="sidebar" aria-label="Find round">
+            <div class="filters">
+                <input id="find" type="search" inputmode="numeric" placeholder="Find round" aria-label="Find round">
+                <select id="filter" aria-label="Filter by outcome">
+                    <option value="all">All rounds</option><option value="accepted">Accepted</option>
+                    <option value="pending">Incomplete</option>
+                </select>
+            </div>
+            <div class="round-list" id="round-list"></div>
+        </aside>
+        <article class="panel" aria-labelledby="round-title">
+            <div class="detail-head">
+                <div><h2 id="round-title"></h2><small id="round-status"></small></div>
+                <div class="navigation">
+                    <button class="button" type="button" id="prev">Previous round</button>
+                    <button class="button" type="button" id="next">Next round</button>
+                </div>
+            </div>
+            <nav class="tabs" aria-label="Round details" id="tabs">
+                <button type="button" data-tab="research" hidden aria-pressed="true">Research and decision</button>
+                <button type="button" data-tab="code" hidden aria-pressed="false">Implementation and execution</button>
+                <button type="button" data-tab="metrics" aria-pressed="true">Metrics and charts</button>
+                <button type="button" data-tab="pool" aria-pressed="false">Factors and models</button>
+            </nav>
+            <div id="body"></div>
+        </article>
+    </div>
+</main>
+<style>[hidden]{display:none!important}</style>
+<script src="demo.js"></script>
+<script>
+function interfaceURL(value) {
+    const url = new URL(value,location.href);
+    if (document.documentElement.lang === 'en') url.searchParams.set('lang','en');
+    return url;
+}
+const languageButton = document.getElementById('language-switch');
+if (document.documentElement.lang === 'en') {
+    languageButton.textContent = '中文';
+    languageButton.setAttribute('aria-label','Switch to Chinese');
+}
+languageButton.onclick = () => {
+    const url = new URL(location.href);
+    if (document.documentElement.lang === 'en') url.searchParams.delete('lang');
+    else url.searchParams.set('lang','en');
+    if (url.pathname.endsWith('/')) url.pathname += 'index.html';
+        url.pathname = url.pathname.endsWith('-en.html')
+            ? url.pathname.replace('-en.html', '.html')
+            : url.pathname.replace('.html', '-en.html');
+        url.searchParams.delete('lang');
+        location.href = url.href;
+};
+'use strict';
+const byId = id => document.getElementById(id);
+const roundLabel = round => document.documentElement.lang === 'en' ? 'Round ' + round : 'Round ' + round + ' rounds';
+const key = '8e7db1627568b103c0ff';
+const base = '/api/runs/' + encodeURIComponent(key) + '/trace';
+const labels = {
+    hypothesis:'Research hypothesis', reason:'Rationale', concise_reason:'Rationale summary', concise_observation:'Observation summary',
+    concise_justification:'Assessment summary', concise_knowledge:'Learning summary', observations:'Research observations',
+    hypothesis_evaluation:'Hypothesis assessment', decision:'Decision', new_hypothesis:'Next hypothesis',
+    promotion_status:'Candidate status', exception:'Exception', code_change_summary:'Code changes', acceptable:'Acceptable',
+    original_decision:'Original decision', objective_priority:'Candidate objective', incumbent_objective_priority:'Incumbent objective',
+    objective_score_delta:'Objective change', eda_improvement:'Exploratory analysis',
+    factor_name:'Factor', model_type:'Model type', name:'Task', description:'Description', factor_formulation:'Factor formula',
+    formulation:'Formula', variables:'Variables', factor_resources:'Research resources', factor_implementation:'Implementation approach',
+    training_hyperparameters:'Training parameters', user_instructions:'Task constraints', version:'Version',
+    final_decision:'Validation result', final_feedback:'Validation summary', execution_feedback:'Execution feedback',
+    code_feedback:'Code feedback', shape_feedback:'Model shape feedback', value_feedback:'Numerical feedback',
+    source_data:'Data overview', experiment_setting:'Experiment settings', rich_style_description:'Research scenario',
+    phase:'Stage', start_time:'Start', end_time:'End', calls:'Calls', prompt_tokens:'Input tokens',
+    completion_tokens:'Output tokens', cost:'Recorded cost', unreadable:'Unreadable records',
+    mean_check_seconds:'Mean round time (s)', median_check_seconds:'Median round time (s)',
+    total_seconds:'Total recorded time (s)', evaluated_per_hour:'Evaluated rounds per hour', accepted_per_hour:'Accepted rounds per hour',
+    success_rate:'Acceptance rate', evaluated:'Evaluated', accepted:'Accepted candidates', intercepted:'Unevaluated rounds',
+    executed_failures:'Evaluated and not selected', failure_interception_rate:'Unevaluated share of unselected rounds',
+    metric_basis:'Metric definition', factor_pool_size:'Factor count', evaluation_status:'Evaluation status',
+    operation:'Change type', failure_reason:'Issue', model_changed:'Model changed', sota_model:'Current model',
+    pool_basis:'Factor pool source', source:'Record source', ir:'Excess information ratio', arr:'Annualized excess return',
+    mdd:'Max excess drawdown', calmar:'Calmar ratio', turnover:'Turnover',
+    ic:'IC', icir:'ICIR', rank_ic:'Rank IC', rank_icir:'Rank ICIR'
+};
+const knownValues = {
+    factor:'Factor research', model:'Model research', evaluated:'Evaluated', guard_rejected:'Blocked by execution checks',
+    execution_timeout:'Execution timed out', missing_market_data:'Market data missing', duplicate_factor:'Duplicate factor',
+    not_evaluated:'Not evaluated', complete:'Complete', qlib_excess_return_with_cost:'Qlib net excess return',
+    evaluated_features:'Evaluated features and baseline factors', declared_inputs:'Declared experiment inputs', unavailable:'Unrecorded'
+};
+let index, selected, detail, currentTab = 'metrics', request;
+let auxRequest, usageSnapshot, poolResize;
+const loaded = new Map();
+const back = demoLink('index.html').href;
+byId('back').href = byId('back-overview').href = back;
+
+async function get(path = '', signal) {
+    const response = await demoFetch(base + path, {signal});
+    if (!response.ok) throw new Error('This record is unavailable.');
+    return response.json();
+}
+function element(tag, value = '', className = '') {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== '') node.textContent = value;
+    return node;
+}
+function valueOf(key, value) {
+    if (value == null || value === '') return '—';
+    if (key === 'decision' && typeof value === 'boolean') return value ? 'Accepted' : 'Not selected';
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    if (typeof value === 'number') {
+        if (['arr','mdd','turnover','success_rate','failure_interception_rate'].includes(key)) {
+            return (100 * value).toFixed(2) + '%';
+        }
+        return Number.isInteger(value) ? String(value) : Number(value.toPrecision(6)).toString();
+    }
+    return typeof value === 'object' ? JSON.stringify(value, null, 2) : knownValues[value] || value;
+}
+function facts(values) {
+    const node = element('dl', '', 'facts');
+    for (const [k,v] of Object.entries(values || {})) {
+        if (v == null || v === '' || (typeof v === 'object' && !Object.keys(v).length)) continue;
+        const line = element('div');
+        const definition=element('dd');
+        if (typeof v==='string') ResearchMath.text(definition,valueOf(k,v),k==='formulation'||k==='factor_formulation');
+        else if (k==='variables' && typeof v==='object' && !Array.isArray(v)) {
+            const list=element('dl','','facts');
+            for (const [symbol, description] of Object.entries(v)) {
+                const row=element('div'), term=element('dt'), meaning=element('dd');
+                ResearchMath.text(term,symbol,true);
+                ResearchMath.text(meaning,valueOf('',description));
+                row.append(term,meaning); list.append(row);
+            }
+            definition.append(list);
+        } else definition.textContent=valueOf(k,v);
+        line.append(element('dt', labels[k] || k),definition);
+        node.append(line);
+    }
+    return node;
+}
+function section(root, title) {
+    const node = element('section');
+    node.append(element('h3', title)); root.append(node);
+    return node;
+}
+function disclosure(parent, title, render) {
+    const panel = element('details');
+    panel.append(element('summary', title));
+    panel.addEventListener('toggle', () => { if (panel.open && panel.childNodes.length === 1) render(panel); });
+    parent.append(panel);
+}
+function download(name, lines) {
+    const escape = value => {
+        const text = typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? "'" + value : String(value ?? '');
+        return '"' + text.replaceAll('"', '""') + '"';
+    };
+    const csv = lines.map(line => line.map(escape).join(',')).join('\r\n');
+    const blob = URL.createObjectURL(new Blob(['\ufeff', csv], {type:'text/csv;charset=utf-8'}));
+    const a = element('a');
+    a.href = blob; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(blob), 1000);
+}
+function action(text, handler) {
+    const button = element('button', text, 'button'); button.type = 'button'; button.onclick = handler;
+    return button;
+}
+function status(row) {
+    if (!row.recorded) return 'No completed result';
+    if (row.accepted) return 'Accepted';
+    return row.evaluated ? 'Evaluated, not selected' : 'Candidate evaluation incomplete';
+}
+function choose(number) {
+    const hash = '#round-' + number;
+    if (location.hash === hash) openRound(number);
+    else location.hash = hash;
+}
+function renderList(scroll = false) {
+    const search = byId('find').value.trim().replace(/^(?:第|round)\s*|\s*(?:轮|rounds?)$/gi, '');
+    const filter = byId('filter').value;
+    const items = index.rounds.filter(row => (!search || String(row.round).includes(search)) &&
+        (filter === 'all' || (filter === 'accepted' ? row.accepted : !row.recorded || !row.evaluated)));
+    const root = byId('round-list');
+    root.replaceChildren(...items.map(row => {
+        const button = action(roundLabel(row.round), () => choose(row.round));
+        button.dataset.round = row.round;
+        button.setAttribute('aria-current', String(row.round === selected?.round));
+        button.append(element('small', row.accepted ? 'Accepted' : row.evaluated ? (knownValues[row.action] || 'Evaluated') : 'Not evaluated'));
+        return button;
+    }));
+    if (!items.length) root.append(element('p', 'No matching rounds.', 'muted'));
+    if (scroll) {
+        const active = root.querySelector('[aria-current=true]');
+        if (active) root.scrollTop = Math.max(0, active.offsetTop - root.offsetTop - root.clientHeight / 2);
+    }
+}
+function capturePortfolio(data) {
+    const source = data.chart;
+    const chart = {dates:[], series:[[],[],[],[],[],[],[],[]]};
+    const getValue = (row, field) => row[source.columns.indexOf(field) + 1];
+    let net = 0, gross = 0, benchmark = 0, peak = 0, excessPeak = 0;
+    for (const row of source.rows) {
+        const ret = getValue(row, 'return'), cost = getValue(row, 'cost');
+        const bench = getValue(row, 'bench'), turnover = getValue(row, 'turnover');
+        gross += Number(ret) || 0; net += (Number(ret) || 0) - (Number(cost) || 0);
+        benchmark += Number(bench) || 0;
+        const excess = net - benchmark;
+        peak = Math.max(peak, net); excessPeak = Math.max(excessPeak, excess);
+        chart.dates.push(row[0]);
+        [net, benchmark, gross, excess, gross-benchmark, net-peak, excess-excessPeak, turnover]
+            .forEach((value,i) => chart.series[i].push(value));
+    }
+    return chart;
+}
+function plot(root, data, series, format = level => (level*100).toFixed(1)+'%') {
+    root.replaceChildren();
+    const ns = 'http://www.w3.org/2000/svg', width = 720, height = 236;
+    const graph = document.createElementNS(ns,'svg');
+    graph.setAttribute('viewBox', '0 0 720 236'); graph.setAttribute('class','chart');
+    graph.setAttribute('role','img'); graph.setAttribute('aria-label','Candidate backtest chart');
+    const svg = (tag, attrs, value) => {
+        const node = document.createElementNS(ns,tag);
+        for (const [key,val] of Object.entries(attrs)) node.setAttribute(key,val);
+        if (value != null) node.textContent = value;
+        graph.append(node);
+    };
+    const plotted = series.flatMap(([idx]) => data.series[idx]).filter(Number.isFinite);
+    if (!plotted.length) { root.append(element('p','No values recorded for this metric.','muted')); return; }
+    const low = plotted.reduce((minimum,value) => Math.min(minimum,value),0);
+    const high = plotted.reduce((maximum,value) => Math.max(maximum,value),.001);
+    const x = i => 64 + (width - 99) * i / Math.max(1,data.dates.length - 1);
+    const y = v => 12 + (height - 44) * (high - v) / (high - low);
+    for (let i=0;i<5;i++) {
+        const level = low + (high-low) * i / 4;
+        svg('line',{x1:64,x2:width-28,y1:y(level),y2:y(level),stroke:'var(--grid)'});
+        svg('text',{x:55,y:y(level)+5,'text-anchor':'end'},format(level));
+    }
+    svg('text',{x:64,y:height-7},data.dates[0]);
+    svg('text',{x:width-28,y:height-7,'text-anchor':'end'},data.dates.at(-1));
+    const legend = element('div','','legend');
+    for (const [idx,label,color] of series) {
+        let path = '', next = 'M';
+        data.series[idx].forEach((v,i) => {
+            if (Number.isFinite(v)) { path += next+x(i).toFixed(1)+','+y(v).toFixed(1); next='L'; }
+            else next='M';
+        });
+        svg('path',{d:path,stroke:'var('+color+')','stroke-width':2,fill:'none'});
+        const item = element('span',label);
+        const marker = element('i');
+        marker.style.setProperty('--series','var('+color+')'); item.prepend(marker); legend.append(item);
+    }
+    root.append(graph, legend);
+}
+function renderChart(root) {
+    const source = detail.chart;
+    if (!source?.rows?.length) return;
+    const node = section(root, 'Candidate backtest');
+    node.append(element('p', 'Return curves sum daily returns. Choose return, excess, drawdown or daily turnover.', 'muted'));
+    const controls = element('div','','file-actions');
+    const select = element('select'); select.setAttribute('aria-label','Select a backtest metric');
+    const chart = {'Return':[[0,'Net portfolio return','--s1'],[1,'Benchmark return','--s2'],[2,'Gross portfolio return','--s4']],
+        'Excess':[[3,'Net excess return','--s1'],[4,'Gross excess return','--s3']],
+        'Drawdown':[[5,'Net portfolio drawdown','--s1'],[6,'Net excess drawdown','--s3']],
+        'Turnover':[[7,'Daily turnover','--s1']]};
+    for (const name of Object.keys(chart)) select.add(new Option(name,name));
+    controls.append(select, action('Download daily backtest CSV', () =>
+        download('round-'+selected.round+'-backtest.csv', [['date', ...source.columns], ...source.rows])));
+    const result = element('div');
+    node.append(controls,result);
+    const data = capturePortfolio(detail);
+    select.onchange = () => plot(result,data,chart[select.value]);
+    select.onchange();
+}
+function metricTable(parent, groups) {
+    const columns = [...new Set(Object.values(groups).flatMap(group => Object.keys(group || {})))];
+    if (!columns.length) return;
+    const wrap = element('div','','table-wrap'), table = element('table');
+    const head = table.createTHead().insertRow();
+    for (const label of ['Metric',...Object.keys(groups)]) head.append(element('th',label));
+    const tbody = table.createTBody();
+    for (const metric of columns) {
+        const row = tbody.insertRow();
+        row.insertCell().textContent = labels[metric] || metric;
+        for (const group of Object.values(groups)) row.insertCell().textContent = valueOf(metric,group?.[metric]);
+    }
+    wrap.append(table); parent.append(wrap);
+}
+function renderResearch(root) {
+    if (detail.hypotheses?.length) {
+        const node = section(root,'Research hypothesis');
+        for (const item of detail.hypotheses) {
+            for (const k of ['hypothesis','reason']) if (item[k]) node.append(facts({[k]:item[k]}));
+            const extra = Object.fromEntries(Object.entries(item).filter(([k,v]) => k.startsWith('concise_') && v &&
+                v !== item.hypothesis && v !== item.reason));
+            if (Object.keys(extra).length) disclosure(node,'Structured summary', box => box.append(facts(extra)));
+        }
+    }
+    if (detail.feedback?.length) {
+        const node = section(root,'Evaluation decision');
+        for (const feedback of detail.feedback) node.append(facts(feedback));
+    }
+    if (detail.tasks?.length) {
+        const node = section(root, 'Candidate factors and models · ' + detail.tasks.length);
+        node.append(element('p','These factors and models were proposed for implementation and backtesting. See the evaluation decision for the selection outcome.','muted'));
+        for (const item of detail.tasks) disclosure(node,item.factor_name || item.name || 'Task',box => box.append(facts(item)));
+    }
+}
+function renderCode(root) {
+    const steps = detail.steps?.length ? detail.steps :
+        detail.coder_files?.length ? [{step:1,code:detail.coder_files,feedback:[]}] : [];
+    if (steps.length) {
+        const node = section(root,'Implementation versions and validation');
+        for (const step of steps) {
+            const count = Math.max(step.code.length, step.feedback.length);
+            const ok = step.feedback.filter(item => item?.final_decision === true).length;
+            disclosure(node,'Version '+step.step+' · '+count+' tasks · '+ok+' passed validation', box => {
+                for (let i=0;i<count;i++) {
+                    const work = step.code[i], feedback = step.feedback[i];
+                    const title = work?.task?.factor_name || work?.task?.name || 'Task '+(i+1);
+                    disclosure(box,title+(feedback?.final_decision === true ? ' · Passed' : feedback?.final_decision === false ? ' · Failed' : ''), task => {
+                        if (work?.workspace) task.append(element('p','Workspace '+work.workspace,'muted'));
+                        if (work?.change_summary) task.append(element('p',valueOf('code_change_summary',work.change_summary)));
+                        if (feedback) task.append(facts(feedback));
+                        for (const [file,code] of Object.entries(work?.files || {}))
+                            disclosure(task,file, body => body.append(element('pre',code)));
+                    });
+                }
+            });
+        }
+    }
+    if (detail.logs?.length) {
+        const node = section(root,'Execution log');
+        if (detail.workspace) node.append(element('p','Evaluation workspace '+detail.workspace,'muted'));
+        const visibleRound = selected.round;
+        for (const log of detail.logs) disclosure(node,log.phase+' · '+log.time.replace('_',' '), box => {
+            box.append(element('pre',log.preview));
+            const link = element('a','Download full execution log');
+            link.href = base+'/log/'+visibleRound+'/'+log.id; box.append(link);
+        });
+    }
+    if (detail.timing?.length || Object.keys(detail.usage || {}).length) {
+        const node = section(root,'Runtime and model usage');
+        if (detail.usage?.calls) node.append(facts(detail.usage));
+        if (detail.timing?.length) disclosure(node,'Stage timings',box => {
+            for (const timing of detail.timing) box.append(facts(timing));
+        });
+    }
+}
+function displayMetrics(values, basis) {
+    const {excess_arr, excess_mdd, sharpe, ...metrics} = values || {};
+    if (excess_arr != null) metrics.arr = excess_arr;
+    if (excess_mdd != null) metrics.mdd = excess_mdd;
+    // Historical records also used "sharpe" as an alias for information ratio.
+    const arr = excess_arr ?? (basis === 'qlib_excess_return_with_cost' ? metrics.arr : null);
+    const mdd = excess_mdd ?? (basis === 'qlib_excess_return_with_cost' ? metrics.mdd : null);
+    if (Number.isFinite(arr) && Number.isFinite(mdd) && mdd < 0) metrics.calmar = arr / Math.abs(mdd);
+    return metrics;
+}
+
+function renderMetrics(root) {
+    const pool = detail.pool;
+    const groups = {
+        'Round candidate':displayMetrics(pool?.candidate_metrics || selected.candidate, pool?.metric_basis),
+        'Incumbent':displayMetrics(pool?.sota_metrics || selected.selected, pool?.metric_basis),
+    };
+    if (Object.keys(pool?.baseline_metrics || {}).length) groups['Baseline'] = displayMetrics(pool.baseline_metrics, pool.metric_basis);
+    if (Object.values(groups).some(group => Object.keys(group).length)) {
+        const node = section(root,'Candidate, incumbent and baseline');
+        metricTable(node,groups);
+        if (Object.values(groups).some(group => group.calmar != null)) {
+            const note = element('p','','muted');
+            note.append(element('span','Calmar uses net excess return for this experiment.'));
+            ResearchMath.text(note, String.raw`$\mathrm{Calmar}=\frac{\text{Annualized excess return}}{|\text{Max excess drawdown}|}$`);
+            node.append(note);
+        }
+    }
+    if (Object.keys(detail.metrics || {}).length) {
+        const node = section(root,'Full runner metrics');
+        const group = {'Candidate':detail.metrics};
+        (detail.references || []).forEach((metrics,i) => { group['Reference '+(i+1)] = metrics; });
+        const rows = [...new Set(Object.values(group).flatMap(Object.keys))];
+        node.append(action('Download full metrics CSV',() => download('round-'+selected.round+'-metrics.csv',
+            [['metric',...Object.keys(group)],...rows.map(metric => [metric,...Object.values(group).map(values => values[metric])])])));
+        disclosure(node,'Show full metrics', box => metricTable(box,group));
+    }
+    renderChart(root);
+}
+function renderPool(root) {
+    const pool = detail.pool;
+    if (!pool) return;
+    const node = section(root,'Factors and models');
+    node.append(facts(Object.fromEntries(['factor_pool_size','sota_model','model_changed','operation','evaluation_status','failure_reason',
+        'pool_basis','metric_basis','source'].map(key => [key,pool[key]]))));
+    if (pool.pool_basis === 'evaluated_features') {
+        node.append(element('p','The pool list comes from evaluated feature records, such as columns in the combined feature table, and includes baseline factors.','muted'));
+    }
+    for (const [key,label] of [['added_factor_names','Added'],['modified_factor_names','Modified'],['removed_factor_names','Removed'],
+        ['factor_names','Full factor list']]) {
+        if (pool[key]?.length) disclosure(node,label+' · '+pool[key].length,box => {
+            for (const name of pool[key]) {
+                const entry = pool.factor_formulations?.[name];
+                const formulation=typeof entry==='string'?entry:entry?.formulation;
+                if (formulation) disclosure(box,name,panel => {
+                    ResearchMath.text(panel,formulation,true);
+                    if (entry?.code_sha256) panel.append(element('p','Code SHA-256 '+entry.code_sha256,'muted'));
+                });
+                else box.append(element('p',name));
+            }
+        });
+    }
+}
+
+function drawPoolHistory(root, rows, series, countMode, percentage=false) {
+    root.replaceChildren();
+    const available=series.filter(item=>item.values.some(Number.isFinite));
+    const values=available.flatMap(item=>item.values).filter(Number.isFinite);
+    if (!values.length) { root.append(element('p','No values recorded for this metric.','muted')); return; }
+
+    const width=Math.max(230, Math.round(root.clientWidth || 690)-16);
+    const height=countMode?132:150;
+    const top=12, bottom=height-25, left=39, right=width-24;
+    const first=rows[0].loop_id+1, last=rows.at(-1).loop_id+1;
+    const min=values.reduce((a,b)=>Math.min(a,b)), max=values.reduce((a,b)=>Math.max(a,b));
+    const pad=max===min?(countMode?1:0.2):(max-min)*.09;
+    const low=countMode?Math.max(0,min-pad):min-pad, high=max+pad;
+    const x=round=>first===last?(left+right)/2:left+(round-first)*(right-left)/(last-first);
+    const y=value=>bottom-(value-low)*(bottom-top)/(high-low);
+    const distance=(high-low)/3;
+    const magnitude=10**Math.floor(Math.log10(distance));
+    const step=Math.max(countMode?1:0,[1,2,2.5,5,10].find(n=>n*magnitude>=distance)*magnitude);
+    const digits=countMode?0:Math.min(3,Math.max(1,Math.ceil(-Math.log10(step))));
+    const format=value=>percentage?(value*100).toFixed(Math.max(0,digits-2))+'%':value.toFixed(digits);
+    const ns='http://www.w3.org/2000/svg';
+    const graph=document.createElementNS(ns,'svg');
+    graph.setAttribute('viewBox',[0,0,width,height].join(' '));
+    graph.setAttribute('role','img');
+    graph.setAttribute('aria-label',countMode?'Factor pool size by round':'Candidate, incumbent and baseline metrics by round');
+    function svg(tag, attrs, value) {
+        const node=document.createElementNS(ns,tag);
+        for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+        if (value != null) node.textContent=value;
+        graph.append(node);
+        return node;
+    }
+    for (let tick=Math.ceil(low/step); tick*step<=high+step/1000; tick++) {
+        const value=tick*step, yy=y(value);
+        svg('line',{x1:left,x2:right,y1:yy,y2:yy,stroke:'var(--grid)'});
+        svg('text',{x:left-7,y:yy+4,'text-anchor':'end'},format(value));
+    }
+    svg('line',{x1:left,x2:right,y1:bottom,y2:bottom,stroke:'var(--ring)'});
+    const marks=new Set([first]);
+    if (width>=430 && last-first>3) marks.add(Math.round((first+last)/2));
+    marks.add(last);
+    for (const round of marks) {
+        svg('text',{x:x(round),y:height-7,'text-anchor':'middle'},roundLabel(round));
+    }
+    for (const {values, mode, color, label} of available) {
+        let path='', continuous=false;
+        const stroke='var('+color+')';
+        values.forEach((value,i)=>{
+            if (!Number.isFinite(value)) { continuous=false; return; }
+            const round=rows[i].loop_id+1, px=x(round), py=y(value);
+            if (mode==='dot' || !continuous && !Number.isFinite(values[i+1])) {
+                const dot=svg('circle',{cx:px,cy:py,r:mode==='dot'?2:2.6,fill:stroke,opacity:mode==='dot'?.55:1});
+                const title=document.createElementNS(ns,'title');
+                title.textContent=roundLabel(round)+' · '+label+' '+format(value);
+                dot.append(title);
+            }
+            if (mode!=='dot') {
+                path+=continuous?'H'+px+'V'+py:'M'+px+','+py;
+                continuous=true;
+            }
+        });
+        if (path) {
+            const attrs={d:path,stroke,'stroke-width':mode==='dashed'?1.3:2,fill:'none','stroke-linejoin':'round'};
+            if (mode==='dashed') attrs['stroke-dasharray']='4 4';
+            svg('path',attrs);
+        }
+    }
+    root.append(graph);
+    if (!countMode) {
+        const legend=element('div','','legend');
+        for (const {mode,color,label} of available) {
+            const item=element('span',label);
+            const marker=element('i','',mode);
+            marker.style.setProperty('--series','var('+color+')');
+            item.prepend(marker); legend.append(item);
+        }
+        root.append(legend);
+    }
+}
+function renderPoolHistory(root, rows) {
+    const node=section(root,'Factor pool history');
+    if (!rows.length) { node.append(element('p','This experiment has no factor pool history.','muted')); return; }
+    const plotRoot=element('div','','pool-plot');
+    const controls=element('div','','pool-control');
+    const layout=element('div','','pool-grid');
+    const stats=element('dl','','pool-stats');
+    const select=element('select');
+    select.setAttribute('aria-label','Select a factor pool metric');
+    select.add(new Option('Factor pool size','size'));
+    select.add(new Option('Excess information ratio','ir'));
+    for (const key of ['arr','mdd','ic','rank_ic','icir','rank_icir','calmar','turnover']) {
+        select.add(new Option(labels[key],key));
+    }
+
+    const base=rows.findLast(row=>row.metric_basis)?.metric_basis;
+    const groups=[
+        {mode:'dot',color:'--s4',label:'Candidate backtests',key:'candidate_metrics'},
+        {mode:'dashed',color:'--axis',label:'Baseline',key:'baseline_metrics'},
+        {mode:'step',color:'--s1',label:'Incumbent',key:'sota_metrics'},
+    ];
+    const size={mode:'step',color:'--s1',label:'Factors in pool',values:rows.map(row=>row.factor_pool_size)};
+    controls.append(select,action('Download factor pool history CSV', () => {
+        const allMetrics=['ir','arr','mdd','ic','rank_ic','icir','rank_icir','calmar','turnover'];
+        const metricsFor=(row,group)=>displayMetrics(row[group.key],row.metric_basis);
+        download('factor-pool-history.csv',[['round','action','operation','evaluation_status','factor_pool_size',
+            'added','modified','removed','factor_names',...groups.flatMap(group=>allMetrics.map(metric=>group.key+'_'+metric))],
+            ...rows.map(row=>[row.loop_id+1,row.action,row.operation,row.evaluation_status,row.factor_pool_size,
+                ...['added_factor_names','modified_factor_names','removed_factor_names','factor_names'].map(k=>(row[k]||[]).join(' | ')),
+                ...groups.flatMap(group=>{const values=metricsFor(row,group);return allMetrics.map(key=>values[key]);})])]);
+    }));
+    layout.append(plotRoot,stats);
+    node.append(controls,layout);
+
+    function stat(label,value,note='') {
+        const row=element('div');
+        row.append(element('dt',label),element('dd',value));
+        if (note) row.append(element('small',note));
+        stats.append(row);
+    }
+
+    function update() {
+        const countMode=select.value==='size';
+        const percentage=['arr','mdd','turnover'].includes(select.value);
+        const series=countMode?[size]:groups.map(group=>({...group,values:rows.map(row=>
+            row.metric_basis===base?displayMetrics(row[group.key],row.metric_basis)[select.value]:null)}));
+        const values=series.at(-1).values;
+        const i=values.findLastIndex(Number.isFinite);
+        stats.replaceChildren();
+        const at=i<0?'':roundLabel(rows[i].loop_id+1);
+        if (countMode) {
+            const known=values.filter(Number.isFinite);
+            stat('Latest factor count',i<0?'—':values[i]+' items',at);
+            stat('Historical range',known.length?Math.min(...known)+'–'+Math.max(...known)+' items':'—');
+            const delta=i<0?null:values[i]-known[0];
+            stat('Change since first record',delta==null?'—':(delta>0?'+':'')+delta+' items');
+        } else {
+            const ref=series[1].values.findLastIndex(Number.isFinite);
+            const candidates=series[0].values.filter(Number.isFinite);
+            stat(select.value==='ir'?'Incumbent IR':'Incumbent',i<0?'—':valueOf(select.value,values[i]),at);
+            stat(select.value==='ir'?'Baseline IR':'Baseline',ref<0?'—':valueOf(select.value,series[1].values[ref]));
+            stat(select.value==='ir'?'Candidates with IR':'Candidates with values',candidates.length+' rounds');
+        }
+        drawPoolHistory(plotRoot,rows,series,countMode,percentage);
+    }
+    select.onchange=update;
+    update();
+    poolResize=new ResizeObserver(update);
+    poolResize.observe(plotRoot,{box:'border-box'});
+}
+function renderTab() {
+    const root = byId('body'); root.replaceChildren();
+    if (!detail) return;
+    if (!selected.recorded) root.append(element('p','This round has intermediate logs but no final result.','notice'));
+    if (detail.unreadable) root.append(element('p',detail.unreadable+' records are missing, incomplete or failed validation.','notice warning'));
+    const start = root.childNodes.length;
+    ({research:renderResearch,code:renderCode,metrics:renderMetrics,pool:renderPool})[currentTab](root);
+    if (root.childNodes.length === start) root.append(element('p','This round has no records of this type.','muted'));
+}
+async function openRound(number, scroll = false) {
+    const item = index.rounds.find(row => row.round === number);
+    if (!item) return;
+    request?.abort();
+    request = new AbortController();
+    const signal = request.signal;
+    selected = item; detail = null;
+    const offset = index.rounds.indexOf(item);
+    byId('prev').disabled = offset === 0;
+    byId('next').disabled = offset === index.rounds.length - 1;
+    byId('prev').onclick = () => choose(index.rounds[offset-1].round);
+    byId('next').onclick = () => choose(index.rounds[offset+1].round);
+    byId('round-title').textContent = roundLabel(number);
+    byId('round-status').textContent = [knownValues[item.action],status(item)].filter(Boolean).join(' · ');
+    renderList(scroll);
+    const root = byId('body');
+    root.replaceChildren(element('p',document.documentElement.lang==='en'?'Loading signed records for round '+number+'…':'Loading round '+number+' signed records…','muted'));
+    try {
+        const result = loaded.get(number) || await get('/round/'+number,signal);
+        if (signal.aborted) return;
+        loaded.set(number,result);
+        if (loaded.size > 6) loaded.delete(loaded.keys().next().value);
+        detail = result;
+        renderTab();
+    } catch (error) {
+        if (signal.aborted) return;
+        root.replaceChildren(element('p',error.message,'notice warning'),action('Retry',()=>openRound(number)));
+    }
+}
+function metricsCSV() {
+    const keys = [...new Set(index.rounds.flatMap(row => [...Object.keys(row.candidate || {}), ...Object.keys(row.selected || {})]))];
+    download('research-rounds.csv',[['round','action','evaluated','accepted',...keys.map(k=>'candidate_'+k),...keys.map(k=>'selected_'+k)],
+        ...index.rounds.map(row => [row.round,row.action,row.evaluated,row.accepted,...keys.map(k=>row.candidate?.[k]),...keys.map(k=>row.selected?.[k])])]);
+}
+function renderScenario(root, result, run) {
+    const node=section(root,'Research settings and scenario');
+    if (!Object.keys(result).length) {
+        node.append(element('p','No signed scenario record.','muted'));
+        return;
+    }
+
+    const scenario=result.rich_style_description || '';
+    if (scenario.includes('Automated Quantitative Trading & Iterative Factors Evolution Demo')) {
+        const intro=element('details','','scenario-copy');
+        intro.open=true;
+        intro.append(element('summary','Research scenario'));
+        const description=run.agents===6
+            ? 'R&D Agent Plus is a quantitative research harness evolved by QuantEvolve from RD-Agent. Six research agents work together to refine factors and predictive models, with Qlib for backtesting.'
+            : run.agents===0
+                ? 'This run uses the RD-Agent-Plus baseline for comparison with the R&D Agent Plus research workflow.'
+                : 'This run uses Qlib to test candidate factors and models.';
+        intro.append(element('p',description));
+        const steps=element('ol');
+        for (const step of [
+            'Research: propose a hypothesis from past experiments and feedback.',
+            'Development: generate candidate code, check data and test execution.',
+            'Evaluation: compare the candidate and incumbent, record the decision and use the feedback in the next round.',
+        ]) steps.append(element('li',step));
+        intro.append(steps);
+        if (run.agents===6) {
+            intro.append(element('h3','Six research agents'),facts({
+                'Research allocation':'Uses past attempts and outcomes to choose whether the next round explores factors or models.',
+                'Outcome diagnosis':'Diagnoses execution failures or weak performance and provides feedback for the next round.',
+                'Execution checks':'Checks code, model entry points and runtime constraints before training and backtesting.',
+                'Experience retrieval':'Retrieves relevant experiment history to inform new hypotheses.',
+                'Candidate selection':'Decides whether to adopt a candidate from measured results and records the rationale.',
+                'Research specification':'Turns a hypothesis into a testable, implementable plan.',
+            }));
+        }
+        node.append(intro);
+    } else if (scenario) {
+        disclosure(node,'Recorded research scenario',box=>box.append(element('pre',
+            scenario.replace(/\bR&D[- ]+Agent-Qlib\b|\bR&D[- ]+Agent\b(?!\s+Plus)/g,'R&D Agent Plus'))));
+    }
+
+    const settings=result.experiment_setting || '';
+    const qlibRow=settings.match(/^\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*Train:/m);
+    if (qlibRow) {
+        disclosure(node,'Experiment settings',box=>{
+            const items={'Stock universe':qlibRow[1],'Scenario default model':qlibRow[2],'Initial factors':qlibRow[3]};
+            const clean=settings.replaceAll('&nbsp;',' ');
+            for (const [split,name] of [['train','Training period'],['valid','Validation period'],['test','Research backtest']]) {
+                const recorded=clean.match(new RegExp(split+'\\s*:\\s*(\\d{4}-\\d{2}-\\d{2})\\s+to\\s+(\\d{4}-\\d{2}-\\d{2})','i'));
+                const window=run.windows?.[split] || recorded?.slice(1);
+                if (window) items[name]=window.join(' to ');
+            }
+            box.append(facts(items),element('p','The configured model is the starting point. See Research and decision for candidates and Factors and models for the incumbent.','muted'));
+        });
+    } else if (settings) {
+        disclosure(node,'Recorded experiment settings',box=>box.append(element('pre',settings)));
+    }
+
+    const source=result.source_data || '';
+    if (source.includes('Adjusted daily price and volume data.') && source.includes('daily_pv.h5')) {
+        disclosure(node,'Data overview',box=>{
+            box.append(element('p','Adjusted daily prices and volumes are stored in daily_pv.h5 under the HDF5 key data. The index contains trading dates and security codes.'));
+            box.append(facts({'Open':'$open','Close':'$close','High':'$high','Low':'$low',
+                'Volume':'$volume','Factor field':'$factor','Field type':'float32'}));
+        });
+    } else if (source) {
+        disclosure(node,'Recorded data overview',box=>box.append(element('pre',source)));
+    }
+
+
+}
+async function auxiliary(kind) {
+    const root=byId('aux');
+    auxRequest?.abort();
+    poolResize?.disconnect();
+    if (root.dataset.kind===kind && !root.hidden) { root.hidden=true; return; }
+    auxRequest = new AbortController();
+    const signal = auxRequest.signal;
+    root.dataset.kind=kind; root.hidden=false;
+    root.replaceChildren(element('p','Loading…','muted'));
+    try {
+        const result=await get('/'+kind,signal);
+        if (signal.aborted) return;
+        root.replaceChildren();
+        if (kind==='pool') { renderPoolHistory(root,result); return; }
+        if (kind==='scenario') { renderScenario(root,result,index); return; }
+        if (kind==='audit') {
+            const node=section(root,'Research audit log');
+            const files={'mcp_calls.jsonl':'Tool calls','mcp_evidence_latest.json':'Latest evidence record',
+                'prompt_additions.jsonl':'Prompt additions'};
+            for (const [file,data] of Object.entries(result)) {
+                disclosure(node,files[file],box=>box.append(element('pre',JSON.stringify(data,null,2))));
+            }
+            if (!Object.keys(result).length) node.append(element('p','No audit records.','muted'));
+            return;
+        }
+        const node=section(root,'Research efficiency');
+        const keys=['evaluated','accepted','success_rate','intercepted','executed_failures','failure_interception_rate',
+            'total_seconds','mean_check_seconds','median_check_seconds','evaluated_per_hour','accepted_per_hour'];
+        node.append(facts(Object.fromEntries(keys.map(k=>[k,result[k]]))),element('p','Statistics cover recorded rounds. Rounds may be unevaluated for various reasons.','muted'));
+        if (result.checks?.length) node.append(action('Download round timing CSV',()=>download('research-timing.csv',
+            [['round','seconds'],...result.checks.map(v=>[v.check,v.seconds])])));
+        const comparison=element('div');
+        node.append(action('Comparison run',async event=>{
+            const button=event.currentTarget;
+            button.disabled=true;
+            try {
+                const response=await demoFetch(interfaceURL('/api/runs'),{signal});
+                if (!response.ok) throw new Error();
+                const runs=(await response.json()).filter(run=>run.id!==key);
+                const picker=element('select'), table=element('div');
+                picker.setAttribute('aria-label','Select comparison run');
+                picker.add(new Option('Select comparison run',''));
+                for (const run of runs) picker.add(new Option(run.name,run.id));
+                if (!runs.length) { comparison.replaceChildren(element('p','No other runs are available for comparison.','muted')); return; }
+                comparison.replaceChildren(picker,table);
+                picker.onchange=async()=>{
+                    const selectedId=picker.value;
+                    table.replaceChildren();
+                    if (!selectedId) return;
+                    try {
+                        const values=await get('/efficiency?baseline='+encodeURIComponent(selectedId),signal);
+                        if (picker.value!==selectedId || signal.aborted) return;
+                        const group=stats=>Object.fromEntries(keys.map(k=>[k,stats[k]]));
+                        metricTable(table,{'Current run':group(values),'Comparison run':group(values.baseline)});
+                    } catch { if (!signal.aborted) table.replaceChildren(element('p','This record is unavailable.','muted')); }
+                };
+            } catch { if (!signal.aborted) comparison.replaceChildren(element('p','This record is unavailable.','muted')); }
+            finally { button.disabled=false; }
+        }),comparison);
+        comparison.previousElementSibling.hidden=true;
+        const usage=action('Calculate model usage and task pass rates',async () => {
+            usage.disabled=true; usage.textContent='Loading validation and usage records…';
+            try {
+                usageSnapshot = usageSnapshot || await get('/usage',signal);
+                if (signal.aborted) return;
+                const {completion,...counts}=usageSnapshot;
+                usage.replaceWith(counts.calls?facts(counts):element('p','No model usage recorded.','muted'));
+                if (!completion.length) return;
+                const total = completion.reduce((sum,row) => sum + row.steps[0].tasks,0);
+                const passed = threshold => completion.reduce((sum,row) =>
+                    sum + (row.steps.filter(step => step.version <= threshold).at(-1)?.cumulative || 0),0);
+                const validation = section(root,'Task validation by round');
+                validation.append(element('p','Recorded '+completion.length+' rounds. Cumulative passes: '+passed(Infinity)+' / '+total+' tasks.','muted'));
+                validation.append(facts(Object.fromEntries([1,3,5,10].map(n=>['First '+n+' versions cumulatively passed',passed(n)+' / '+total]))));
+                validation.append(action('Download validation CSV by round and version',()=>download('task-completion.csv',
+                    [['round','version','tasks','passed','cumulative'],
+                        ...completion.flatMap(row=>row.steps.map(step=>[row.round,step.version,step.tasks,step.passed,step.cumulative]))])));
+            } catch {
+                if (!signal.aborted) { usage.disabled=false; usage.textContent='Retry validation and usage summary'; }
+            }
+        });
+        usage.hidden=true; node.append(usage);
+    } catch (error) {
+        if (!signal.aborted) root.replaceChildren(element('p',error.message,'notice warning'));
+    }
+}
+async function boot() {
+    const statusBox=byId('status');
+    try {
+        index = await get();
+        byId('run-name').textContent=index.name;
+        byId('audit-tool').hidden=!index.has_audit;
+        byId('tools').hidden=false;
+        if (!index.rounds.length) {
+            statusBox.hidden=false; statusBox.textContent='This experiment has no round logs.'; return;
+        }
+        byId('workspace').hidden=false; statusBox.hidden=true;
+        const wanted=Number(location.hash.replace('#round-',''));
+        const last=index.rounds.filter(row=>row.recorded).at(-1) || index.rounds.at(-1);
+        const number=index.rounds.some(row=>row.round===wanted)?wanted:last.round;
+        history.replaceState(null,'','#round-'+number);
+        await openRound(number,true);
+    } catch (error) {
+        statusBox.hidden=false; statusBox.textContent=error.message;
+    }
+}
+byId('find').oninput=()=>renderList();
+byId('filter').onchange=()=>renderList();
+byId('refresh').onclick=()=>{ loaded.clear(); usageSnapshot=undefined; boot(); };
+byId('tools').addEventListener('click',event=>{
+    const kind=event.target.dataset.aux;
+    if (kind==='csv') metricsCSV(); else if(kind) auxiliary(kind);
+});
+byId('tabs').addEventListener('click',event=>{
+    if (!event.target.dataset.tab || !detail) return;
+    currentTab=event.target.dataset.tab;
+    for(const button of byId('tabs').querySelectorAll('button'))
+        button.setAttribute('aria-pressed',String(button===event.target));
+    renderTab();
+});
+window.addEventListener('hashchange',()=> { if(index) openRound(Number(location.hash.replace('#round-','')),true); });
+boot();
+</script>
+</body>
+</html>
